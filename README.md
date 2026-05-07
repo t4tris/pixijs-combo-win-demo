@@ -47,6 +47,17 @@ All tuning values live in JSON files, loaded at startup. Colors stored as hex st
 4. Click **💾 Save config.json** → downloads current state
 5. Replace root `config.json` with downloaded file → settings persisted
 
+## 🔄 Mutate
+
+Random perturbation tool in the sticky header. Two sliders control intensity:
+
+| Control | Range | Default | Meaning |
+|---------|-------|---------|---------|
+| **Mutations** | 1–100 | 10 | How many parameters to change per click |
+| **Strength** | 0.05–2.0 | 0.4 | Max deviation multiplier |
+
+Each click picks random numeric parameters from the config and applies multiplicative jitter (`value × (1 ± random × strength)`). Values are clamped to slider ranges. Bound-stuck prevention pushes values away from extremes. Palette and color values are excluded.
+
 ## Presets
 
 9 lightning "personalities" — one click to completely change the aesthetic:

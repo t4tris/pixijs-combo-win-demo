@@ -191,6 +191,12 @@ Always-visible panel (top-right, 280px, scrollable). **Sticky header** with Save
 
 **Presets:** 9 buttons in the sticky header. Clicking deep-assigns the preset's values and syncs the dashboard UI. Presets stored in `presets.json`.
 
+**🔄 Mutate:** Random perturbation tool in the sticky header. Two sliders:
+- **Mutations** (1–100, default 10) — how many numeric parameters to change per click
+- **Strength** (0.05–2.0, default 0.4) — max deviation multiplier
+
+Algorithm: `collectNumericPaths()` recursively walks `window.__CONFIG` (excluding `palette`, `colorStart`/`colorEnd`, and arrays like `angleRange`), collecting ~60 numeric leaf paths. Each click picks N random paths and applies multiplicative jitter: `value × (1 ± random × strength)`. Integers are rounded, values clamped to each slider's original `[min, max]` range from CONTROLS. Bound-stuck prevention: parameters at ≤0.1% of max get an additive fresh value instead of multiplying; parameters at ≥98% of max get an additive push downward. Result synced via `syncDashboard()`.
+
 ---
 
 ## Presets (`presets.json`)

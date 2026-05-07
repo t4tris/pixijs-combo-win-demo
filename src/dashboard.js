@@ -134,6 +134,14 @@ const CONTROLS = [
   },
 ];
 
+const SLIDER_BOUNDS = {};
+for (const section of CONTROLS) {
+  if (!section.props) continue;
+  for (const [cfg, key, , , min, max] of section.props) {
+    SLIDER_BOUNDS[cfg + "." + key] = { min, max };
+  }
+}
+
 function resolvePath(obj, path) {
   const parts = path.split(".");
   let cur = obj;
@@ -197,6 +205,53 @@ function saveConfig() {
   URL.revokeObjectURL(a.href);
 }
 
+function collectNumericPaths(obj, prefix) {
+  const paths = [];
+  for (const key of Object.keys(obj)) {
+    const val = obj[key];
+    const fullKey = prefix ? prefix + "." + key : key;
+    if (key === "colorStart" || key === "colorEnd") continue;
+    if (Array.isArray(val)) continue;
+    if (typeof val === "object" && val !== null) {
+      paths.push(...collectNumericPaths(val, fullKey));
+    } else if (typeof val === "number" && !Number.isNaN(val)) {
+      paths.push(fullKey);
+    }
+  }
+  return paths;
+}
+
+function mutate(count, strength) {
+  const cfg = window.__CONFIG;
+  const pathPool = [];
+  for (const key of Object.keys(cfg)) {
+    if (key === "palette") continue;
+    pathPool.push(...collectNumericPaths(cfg[key], key));
+  }
+  if (pathPool.length === 0) return;
+  for (let i = 0; i < count; i++) {
+    const path = pathPool[Math.floor(Math.random() * pathPool.length)];
+    const cur = resolvePath(cfg, path);
+    const factor = 1 + (Math.random() - 0.5) * 2 * strength;
+    let next;
+    const bounds = SLIDER_BOUNDS[path];
+    if (bounds && cur >= bounds.max * 0.98) {
+      next = bounds.max - Math.random() * Math.min(5 * strength, bounds.max - bounds.min);
+    } else if (cur < 0.001) {
+      next = Math.random() * 5 * strength;
+    } else {
+      next = cur * factor;
+      if (Number.isInteger(cur)) next = Math.round(next);
+    }
+    next = Math.max(0, next);
+    if (bounds) {
+      next = Math.max(bounds.min, Math.min(bounds.max, next));
+    }
+    setPath(cfg, path, next);
+  }
+  syncDashboard();
+}
+
 function syncDashboard() {
   document.querySelectorAll(".dash-row").forEach(row => {
     const cfg = row.dataset.cfg;
@@ -249,6 +304,58 @@ function initDashboard() {
   });
 
   header.appendChild(presetsRow);
+
+  const mutateRow = document.createElement("div");
+  mutateRow.className = "dash-mutate";
+  const mutLabel = document.createElement("span");
+  mutLabel.textContent = "Mutations:";
+  mutateRow.appendChild(mutLabel);
+  const mutCountSlider = document.createElement("input");
+  mutCountSlider.type = "range";
+  mutCountSlider.id = "mut-count";
+  mutCountSlider.min = "1";
+  mutCountSlider.max = "100";
+  mutCountSlider.value = "10";
+  mutCountSlider.step = "1";
+  const mutCountVal = document.createElement("span");
+  mutCountVal.className = "dash-value";
+  mutCountVal.id = "mut-count-val";
+  mutCountVal.textContent = "10";
+  mutCountSlider.addEventListener("input", () => {
+    mutCountVal.textContent = mutCountSlider.value;
+  });
+  mutateRow.appendChild(mutCountSlider);
+  mutateRow.appendChild(mutCountVal);
+  const strLabel = document.createElement("span");
+  strLabel.textContent = "Str:";
+  mutateRow.appendChild(strLabel);
+  const mutStrSlider = document.createElement("input");
+  mutStrSlider.type = "range";
+  mutStrSlider.id = "mut-strength";
+  mutStrSlider.min = "0.05";
+  mutStrSlider.max = "2.0";
+  mutStrSlider.value = "0.4";
+  mutStrSlider.step = "0.05";
+  const mutStrVal = document.createElement("span");
+  mutStrVal.className = "dash-value";
+  mutStrVal.id = "mut-str-val";
+  mutStrVal.textContent = "0.40";
+  mutStrSlider.addEventListener("input", () => {
+    mutStrVal.textContent = parseFloat(mutStrSlider.value).toFixed(2);
+  });
+  mutateRow.appendChild(mutStrSlider);
+  mutateRow.appendChild(mutStrVal);
+  const mutBtn = document.createElement("button");
+  mutBtn.id = "mut-btn";
+  mutBtn.textContent = "🔄 Mutate";
+  mutBtn.addEventListener("click", () => {
+    const cnt = parseInt(mutCountSlider.value);
+    const str = parseFloat(mutStrSlider.value);
+    mutate(cnt, str);
+  });
+  mutateRow.appendChild(mutBtn);
+  header.appendChild(mutateRow);
+
   container.appendChild(header);
 
   for (const section of CONTROLS) {

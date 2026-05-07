@@ -305,3 +305,43 @@ h1 {
   background: var(--cyan);
   color: var(--text-tertiary);
 }
+
+.dash-mutate {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 0;
+  font-size: 9px;
+  color: var(--muted);
+}
+
+.dash-mutate input[type="range"] {
+  width: 40px;
+  height: 3px;
+  accent-color: var(--cyan);
+}
+
+.dash-mutate .dash-value {
+  flex: none;
+  min-width: 18px;
+  text-align: right;
+  font-size: 8px;
+  font-family: "SF Mono", monospace;
+}
+
+.dash-mutate button {
+  padding: 3px 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 3px;
+  background: var(--chrome);
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+  font-family: Roboto, sans-serif;
+  margin-left: 4px;
+}
+
+.dash-mutate button:hover {
+  background: var(--violet);
+  color: var(--text);
+}
