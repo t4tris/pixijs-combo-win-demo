@@ -1,0 +1,9 @@
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+/pixi-*.png
+/hf_*.png
+/Screenshot*.png
+/.codex/
+/.cursor/
