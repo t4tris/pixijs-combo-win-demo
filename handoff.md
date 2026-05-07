@@ -2,7 +2,7 @@
 
 > Last updated: 2026-05-07  
 > Framework: PixiJS v8.18.1 (CDN, no bundler)  
-> Lines: `main.js` ~1220, `dashboard.js` ~360, `presets.json` 9 variants
+> Lines: `main.js` ~1050, `dashboard.js` ~500, `presets.json` 9 variants
 
 ---
 
@@ -65,7 +65,7 @@ Slot/
 | `LIGHTNING_CFG` | Bolt geometry, branches, wobble, arcs, corona, glow |
 | `COMBO_TIMING` | Animation phase durations (sec) |
 | `SPARKS_CFG` | Spark pool, burst, speed, gravity, h-accel, scale decay, spread/angle, color lerp |
-| `POST_CFG` | Chromatic aberration, shake, vignette, contrast, tile jitter |
+| `POST_CFG` | Chromatic aberration, vignette, contrast, tile jitter |
 | `ANIM` | Idle tile pulse |
 | `palette` | All colors as hex strings (`"#4ff3f3"`), parsed to number at load |
 
@@ -159,7 +159,6 @@ Post-processing during combo:
 - `gradingFilter`: contrast ×1.15, saturation ×1.25
 - `vignetteFilter`: edge darkening ×0.35
 - `caFilter`: RGB split (chromatic aberration)
-- Screen shake: **disabled** (`shakeMaxAmp: 0`)
 - Tile shake: strong oscillation (sin ×2.5, offset 2.8/2.0 px)
 
 **Auto-loop:** triggers every **3.4 seconds** when idle.
@@ -184,7 +183,7 @@ Always-visible panel (top-right, 280px, scrollable). **Sticky header** with Save
 | Glow Layers | Blur strengths, quality, color cycle count, **Outer/Mid/Inner/Core colors** |
 | Combo Timing | All 5 phase durations + tile delay |
 | Particle Sparks | Pool, burst, stream, speed, gravity, h-accel, spread, angle, scale decay, color lerp |
-| Post-Processing | CA, shake, vignette, contrast, saturation, tile jitter |
+| Post-Processing | CA, vignette, contrast, saturation, tile jitter |
 | Idle Animation | Glow pulse & scale oscillation |
 
 **Save button:** Serializes all `window.__CONFIG` values (colors → hex strings), downloads as `config.json`.
@@ -195,7 +194,7 @@ Always-visible panel (top-right, 280px, scrollable). **Sticky header** with Save
 - **Mutations** (1–100, default 10) — how many numeric parameters to change per click
 - **Strength** (0.05–2.0, default 0.4) — max deviation multiplier
 
-Algorithm: `collectNumericPaths()` recursively walks `window.__CONFIG` (excluding `palette`, `colorStart`/`colorEnd`, and arrays like `angleRange`), collecting ~60 numeric leaf paths. Each click picks N random paths and applies multiplicative jitter: `value × (1 ± random × strength)`. Integers are rounded, values clamped to each slider's original `[min, max]` range from CONTROLS. Bound-stuck prevention: parameters at ≤0.1% of max get an additive fresh value instead of multiplying; parameters at ≥98% of max get an additive push downward. Result synced via `syncDashboard()`.
+Algorithm: `collectNumericPaths()` recursively walks `window.__CONFIG` (excluding `palette`, `colorStart`/`colorEnd`, and arrays like `angleRange`), collecting numeric leaf paths. Each click picks N random paths and applies multiplicative jitter: `value × (1 ± random × strength)`. Integers are rounded, floats truncated to 3 decimal places. All values clamped to each slider's original `[min, max]` range from CONTROLS. **Bound-stuck prevention:** symmetric recovery at both extremes — when near min (\(\le\) min + 2% of range) or near max (\(\ge\) max \(\times\) 0.98), an additive jump proportional to `range × strength` pushes the value away from the edge. Result synced via `syncDashboard()`.
 
 ---
 
@@ -222,9 +221,10 @@ Presets are applied via `deepAssign()` which recursively merges nested objects (
 ## Known issues & notes
 
 1. **WebGL2 fallback**: on systems with `AllowWebgl2:false`, custom GLSL filters (CA + vignette) are wrapped in try/catch. Falls back to `ColorMatrixFilter` only.
-2. **`autoDensity: false`** — CSS sizing is manual (`resizeCanvas()`). Do NOT set `autoDensity: true` or `resizeTo`.
+2. **`autoDensity: false`** — CSS sizing is manual via `resizeCanvas()`. Do NOT set `autoDensity: true` or `resizeTo`.
 3. **`emitter.json`** — reference only. Effects (scale decay, color lerp, horizontal accel) were ported to the Sprite-based spark system.
 4. **`ParticleContainer` limitations** — v8.18.1 doesn't properly initialize dynamic `scale`/`alpha` buffers at `addParticle`. Replaced with `Container<Sprite>` for spark rendering.
 5. **No tests** — Playwright is in `package.json` devDeps but no test files exist.
 6. **Config persistence** — edit `config.json` for defaults, use dashboard → Save button to export current state.
 7. **Preset colors** — presets with non-standard palettes (Molten Core orange, Zeus gold) change UI colors when applied. Re-select Default/Spark Storm to restore.
+8. **Screen shake removed** — `shakeMaxAmp` and `shakeFreq` have been removed from config, presets, dashboard, and rendering code. Post-processing now focuses on CA, vignette, and color grading only.

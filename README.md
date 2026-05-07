@@ -88,7 +88,7 @@ Always-visible panel (top-right, 280px). **Sticky header** with Save button and 
 | Glow Layers | Blur strengths, quality, cycle count, glow colors |
 | Combo Timing | All 5 animation phase durations |
 | Particle Sparks | Pool, burst, stream, speed, gravity, spread, angle, scale decay, color lerp |
-| Post-Processing | CA, shake, vignette, contrast, saturation, tile jitter |
+| Post-Processing | CA, vignette, contrast, saturation, tile jitter |
 | Idle Animation | Glow pulse & scale oscillation |
 
 Changes apply instantly — every value is read from `window.__CONFIG` on each render frame. Preset changes also sync the dashboard UI to match.
@@ -134,5 +134,4 @@ Auto-loop triggers every **3.4 s** when idle.
 - Falls back to WebGL1 gracefully (custom GLSL filters wrapped in try/catch).
 - `ParticleContainer` replaced with `Container<Sprite>` — v8.18.1 doesn't properly init dynamic `scale`/`alpha` buffers.
 - `emitter.json` is reference-only — its effects (scale decay, color lerp, h-accel) were ported to the Sprite system.
-- Screen shake disabled by default (`shakeMaxAmp: 0`) — enable via dashboard or config.
 - No build step — just serve static files.
