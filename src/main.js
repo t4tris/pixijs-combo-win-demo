@@ -32,7 +32,7 @@ const HEIGHT = 852;               // canvas internal height (px)
 const TILE = 115;                 // grid tile size (px)
 const GAP = 4;                    // gap between tiles (px)
 const BOARD_X = 20;               // board left offset inside canvas
-const BOARD_Y = 278;              // board top offset inside canvas
+const BOARD_Y = 306;              // board top offset inside canvas
 const WIN_PATH = [0, 4, 8];       // indices of winning tiles (top-left → bottom-right)
 
 // ── Asset paths ─────────────────────────────────────────
@@ -58,7 +58,8 @@ const ASSET_SRC = {
 const LIGHTNING_CFG = {
   mainSegments: 28,               // base segment count for the main bolt
   subdivisionDepth: 2,            // fractal recursion depth (higher = more jagged)
-  jitterAmplitude: 14,            // max random offset per point (px) — controls roughness
+  jitterAmplitude: 22,            // max random offset per point (px) — controls roughness
+  verticalJitterMult: 1.5,        // amplifies vertical deviation relative to horizontal (1 = even, >1 = taller zigzags)
   noiseScale: 0.7,                // organic-noise blend factor (0 = pure random, 1 = pure sine)
 
   branches: {
@@ -70,6 +71,10 @@ const LIGHTNING_CFG = {
     lengthMax: 0.45,              // longest branch
     subBranchChance: 0.25,        // probability a branch spawns a sub-branch (0..1)
     subBranchLength: 0.3,         // sub-branch length relative to parent
+    renderAlpha: 0.85,            // stroke alpha of primary branches
+    renderWidth: 3.5,             // stroke width of primary branches (px)
+    subRenderAlpha: 0.6,          // stroke alpha of sub-branches
+    subRenderWidth: 2,            // stroke width of sub-branches (px)
   },
 
   wobble: {
@@ -108,17 +113,18 @@ const LIGHTNING_CFG = {
     innerQuality: 3,
     hotStrength: 1.5,             // hot-core glow (tight blur)
     hotQuality: 2,
+    cycleCount: 2,                // number of color cycles (cyan→pink→cyan…) during bolt lifetime
   },
 };
 
 // ── Combo animation timing (seconds) ────────────────────
 const COMBO_TIMING = {
-  anticipation: 0.08,             // delay before lightning appears
-  strikeRise: 0.12,               // bolt growth from 0 to full length
-  impact: 0.08,                   // peak impact (shake + sparks burst)
-  hold: 0.6,                      // steady lightning hold
-  decay: 0.4,                     // fade-out duration
-  tileDelay: 0.05,                // stagger delay per tile on the win path
+  anticipation: 0.064,            // delay before lightning appears
+  strikeRise: 0.096,              // bolt growth from 0 to full length
+  impact: 0.064,                  // peak impact (shake + sparks burst)
+  hold: 0.48,                     // steady lightning hold
+  decay: 0.32,                    // fade-out duration
+  tileDelay: 0.04,                // stagger delay per tile on the win path
 };
 
 // ── Particle sparks ─────────────────────────────────────
@@ -139,11 +145,14 @@ const SPARKS_CFG = {
 // ── Cinematic post-processing ───────────────────────────
 const POST_CFG = {
   caMaxIntensity: 8,              // chromatic-aberration RGB split on impact (1 ≈ 1.5 px, 8 ≈ 6 px)
-  shakeMaxAmp: 6,                 // screen-shake amplitude on impact (px)
+  shakeMaxAmp: 0,                 // screen-shake amplitude on impact (px)
   shakeFreq: 30,                  // screen-shake frequency (Hz)
   vignetteIntensity: 0.35,        // vignette darkening during combo (0 = none, 1 = fully dark corners)
   gradingContrast: 1.15,          // contrast boost during combo (1.0 = no change)
   gradingSaturate: 1.25,          // saturation boost during combo (1.0 = no change)
+  tileShakeSinAmp: 2.5,           // tile-oscillation sin-amplitude during impact
+  tileShakeOffsetX: 2.8,          // horizontal tile-shake multiplier (px)
+  tileShakeOffsetY: 2.0,          // vertical tile-shake multiplier (px)
 };
 
 // ── Idle animation ──────────────────────────────────────
@@ -429,9 +438,9 @@ function drawNavBar() {
 
 function drawHeroPrize() {
   const c = new Container();
-  c.position.set(196, 218);
+  c.position.set(196, 219);
   const glow = new Graphics();
-  glow.roundRect(-42, -48, 84, 84, 8).stroke({ color: palette.cyan, width: 4, alpha: 0.8 }).fill({ color: 0x12091b, alpha: 0.82 });
+  glow.roundRect(-55, -55, 110, 110, 8).stroke({ color: palette.cyan, width: 4, alpha: 0.8 }).fill({ color: 0x12091b, alpha: 0.82 });
   glow.filters = [new BlurFilter({ strength: 1.2 })];
   c.addChild(glow);
   drawCat(c, 0, -4, 0.62, true);
@@ -442,13 +451,13 @@ function drawHeroPrize() {
 
 function drawBoard() {
   const boardBg = new Graphics();
-  boardBg.roundRect(5, 274, 382, 420, 32).fill({ color: 0x292838, alpha: 0.9 });
+  boardBg.roundRect(8, 274, 376, 418, 32).fill({ color: 0x292838, alpha: 0.9 });
   boardBg.stroke({ color: 0x433850, width: 1, alpha: 0.55 });
   scene.addChild(boardBg);
 
   const boardTexture = new Sprite(TEX.bgBoard);
-  boardTexture.position.set(5, 274);
-  contain(boardTexture, 382, 420);
+  boardTexture.position.set(8, 274);
+  contain(boardTexture, 376, 418);
   boardTexture.alpha = 0.85;
   scene.addChild(boardTexture);
 
@@ -745,9 +754,9 @@ function animateCombo(dt) {
     const local = t - delay - timing.anticipation;
     const tileImpact = local > 0.05 && local < 0.3 ? (1 - easeOutCubic(clamp((local - 0.05) / 0.25, 0, 1))) : 0;
     const sway = Math.sin(elapsed * 12 + i) * 0.35;
-    const buzz = (tileImpact * (Math.sin(elapsed * 40 + i) * 1.5 + sway)) || 0;
+    const buzz = (tileImpact * (Math.sin(elapsed * 40 + i) * POST_CFG.tileShakeSinAmp + sway)) || 0;
     const pulse = active ? 1 + Math.sin(elapsed * 14 + i) * 0.03 : 1;
-    tile.container.position.set(tile.startX + buzz * 1.8, tile.startY - buzz * 1.1);
+    tile.container.position.set(tile.startX + buzz * POST_CFG.tileShakeOffsetX, tile.startY - buzz * POST_CFG.tileShakeOffsetY);
     tile.glow.alpha = active ? 0.85 * fadeValue : tile.glow.alpha;
     tile.prizeLayer.scale.set(active ? pulse : tile.prizeLayer.scale.x);
   });
@@ -850,7 +859,7 @@ function generateMainPath(rng) {
     const t = i / segs;
     const amp = LIGHTNING_CFG.jitterAmplitude * Math.sin(t * Math.PI);
     const nx = (rng() - 0.5) * amp;
-    const ny = (rng() - 0.5) * amp;
+    const ny = (rng() - 0.5) * amp * LIGHTNING_CFG.verticalJitterMult;
     raw.push({ x: lerp(start.x, end.x, t) + nx, y: lerp(start.y, end.y, t) + ny });
   }
   return subdividePath(raw, rng, 0, LIGHTNING_CFG.subdivisionDepth);
@@ -864,7 +873,7 @@ function subdividePath(points, rng, depth, maxDepth) {
     const a = points[i];
     const b = points[i + 1];
     const mx = (a.x + b.x) / 2 + (rng() - 0.5) * amp;
-    const my = (a.y + b.y) / 2 + (rng() - 0.5) * amp;
+    const my = (a.y + b.y) / 2 + (rng() - 0.5) * amp * LIGHTNING_CFG.verticalJitterMult;
     result.push(a);
     result.push({ x: mx, y: my });
   }
@@ -948,10 +957,10 @@ function renderAllLightning(shape, sRaw, sProgress, impactPeak, time, fade) {
   }
   
   const alpha = fade;
-  const tColor = sRaw;
-  const colorOuter = lerpColor(palette.cyan, palette.violet, clamp(tColor * 2, 0, 1));
-  const colorMid = lerpColor(palette.violet, palette.pink, clamp((tColor - 0.25) * 2, 0, 1));
-  const colorInner = lerpColor(palette.pink, palette.white, clamp((tColor - 0.5) * 2, 0, 1));
+  const tColor0 = (sRaw * LIGHTNING_CFG.glow.cycleCount) % 1;
+  const colorOuter = lerpColor(palette.cyan, palette.violet, clamp(tColor0 * 2, 0, 1));
+  const colorMid = lerpColor(palette.violet, palette.pink, clamp((tColor0 - 0.25) * 2, 0, 1));
+  const colorInner = lerpColor(palette.pink, palette.white, clamp((tColor0 - 0.5) * 2, 0, 1));
 
   glowOuter.clear();
   drawPolyline(glowOuter, visible, { color: colorOuter, width: 18, alpha: 0.18 * alpha, cap: "round", join: "round" });
@@ -1000,7 +1009,7 @@ function renderBranches(shape, sRaw, sProgress, time, fade, impactPeak) {
     const visible = pts.slice(0, Math.min(visibleCount, pts.length));
     const g = new Graphics();
     g.blendMode = "add";
-    drawPolyline(g, visible, { color: lerpColor(palette.cyan, palette.pink, clamp(sRaw, 0, 1)), width: 2.5, alpha: 0.55 * fade * localFade, cap: "round", join: "round" });
+    drawPolyline(g, visible, { color: lerpColor(palette.cyan, palette.pink, clamp((sRaw * LIGHTNING_CFG.glow.cycleCount) % 1, 0, 1)), width: LIGHTNING_CFG.branches.renderWidth, alpha: LIGHTNING_CFG.branches.renderAlpha * fade * localFade, cap: "round", join: "round" });
     g.filters = [new BlurFilter({ strength: 2 })];
     branchesLayer.addChild(g);
   });
@@ -1015,7 +1024,7 @@ function renderSubBranches(shape, sRaw, sProgress, time, fade) {
     const visible = branch.path.slice(0, Math.min(visibleCount, branch.path.length));
     const g = new Graphics();
     g.blendMode = "add";
-    drawPolyline(g, visible, { color: lerpColor(palette.violet, palette.cyan, clamp(sRaw, 0, 1)), width: 1.5, alpha: 0.35 * fade * localFade, cap: "round", join: "round" });
+    drawPolyline(g, visible, { color: lerpColor(palette.violet, palette.cyan, clamp((sRaw * LIGHTNING_CFG.glow.cycleCount) % 1, 0, 1)), width: LIGHTNING_CFG.branches.subRenderWidth, alpha: LIGHTNING_CFG.branches.subRenderAlpha * fade * localFade, cap: "round", join: "round" });
     branchesLayer.addChild(g);
   });
 }
@@ -1314,3 +1323,5 @@ function resizeCanvas() {
   app.canvas.style.width = `${rect.width}px`;
   app.canvas.style.height = `${rect.height}px`;
 }
+
+window.__CONFIG = { LIGHTNING_CFG, COMBO_TIMING, SPARKS_CFG, POST_CFG, ANIM, palette };

@@ -1,0 +1,256 @@
+const CONTROLS = [
+  {
+    group: "Lightning Geometry",
+    props: [
+      ["LIGHTNING_CFG", "mainSegments", "Main segs", "int", 4, 60, 1],
+      ["LIGHTNING_CFG", "subdivisionDepth", "SubDiv depth", "int", 0, 4, 1],
+      ["LIGHTNING_CFG", "jitterAmplitude", "Jitter amp", "float", 0, 50, 0.5],
+      ["LIGHTNING_CFG", "verticalJitterMult", "Vert jitter ×", "float", 0.5, 3, 0.05],
+      ["LIGHTNING_CFG", "noiseScale", "Noise scale", "float", 0, 1, 0.05],
+    ],
+  },
+  {
+    group: "Branches",
+    props: [
+      ["LIGHTNING_CFG", "branches.count", "Count", "int", 0, 20, 1],
+      ["LIGHTNING_CFG", "branches.startProgress", "Start prog", "float", 0, 1, 0.05],
+      ["LIGHTNING_CFG", "branches.endProgress", "End prog", "float", 0, 1, 0.05],
+      ["LIGHTNING_CFG", "branches.lengthMin", "Len min", "float", 0, 1, 0.02],
+      ["LIGHTNING_CFG", "branches.lengthMax", "Len max", "float", 0, 1, 0.02],
+      ["LIGHTNING_CFG", "branches.subBranchChance", "Sub chance", "float", 0, 1, 0.05],
+      ["LIGHTNING_CFG", "branches.subBranchLength", "Sub len", "float", 0, 1, 0.05],
+      ["LIGHTNING_CFG", "branches.renderAlpha", "Alpha", "float", 0, 1, 0.05],
+      ["LIGHTNING_CFG", "branches.renderWidth", "Width px", "float", 0.5, 10, 0.1],
+      ["LIGHTNING_CFG", "branches.subRenderAlpha", "Sub alpha", "float", 0, 1, 0.05],
+      ["LIGHTNING_CFG", "branches.subRenderWidth", "Sub width", "float", 0.5, 10, 0.1],
+    ],
+  },
+  {
+    group: "Wobble",
+    props: [
+      ["LIGHTNING_CFG", "wobble.baseHz", "Base Hz", "float", 1, 40, 0.5],
+      ["LIGHTNING_CFG", "wobble.impactHz", "Impact Hz", "float", 1, 60, 1],
+      ["LIGHTNING_CFG", "wobble.baseAmp", "Base amp", "float", 0, 10, 0.1],
+      ["LIGHTNING_CFG", "wobble.impactAmp", "Impact amp", "float", 0, 20, 0.2],
+    ],
+  },
+  {
+    group: "Electric Arcs",
+    props: [
+      ["LIGHTNING_CFG", "arcs.maxActive", "Max active", "int", 0, 40, 1],
+      ["LIGHTNING_CFG", "arcs.spawnPerFrame", "Spawn/frame", "int", 0, 10, 1],
+      ["LIGHTNING_CFG", "arcs.segments", "Segments", "int", 2, 12, 1],
+      ["LIGHTNING_CFG", "arcs.jitter", "Jitter px", "float", 0, 30, 0.5],
+      ["LIGHTNING_CFG", "arcs.lifeMin", "Life min", "float", 0, 0.3, 0.005],
+      ["LIGHTNING_CFG", "arcs.lifeMax", "Life max", "float", 0, 0.5, 0.01],
+      ["LIGHTNING_CFG", "arcs.widthMin", "W min", "float", 0.5, 6, 0.1],
+      ["LIGHTNING_CFG", "arcs.widthMax", "W max", "float", 1, 10, 0.2],
+    ],
+  },
+  {
+    group: "Corona Discharge",
+    props: [
+      ["LIGHTNING_CFG", "corona.count", "Count", "int", 0, 60, 1],
+      ["LIGHTNING_CFG", "corona.length", "Length px", "float", 0, 30, 1],
+      ["LIGHTNING_CFG", "corona.segments", "Segments", "int", 1, 10, 1],
+      ["LIGHTNING_CFG", "corona.alphaMin", "Alpha min", "float", 0, 0.5, 0.01],
+      ["LIGHTNING_CFG", "corona.alphaMax", "Alpha max", "float", 0, 1, 0.02],
+      ["LIGHTNING_CFG", "corona.freqHz", "Freq Hz", "float", 10, 80, 1],
+    ],
+  },
+  {
+    group: "Glow Layers",
+    props: [
+      ["LIGHTNING_CFG", "glow.cycleCount", "Colors ×", "int", 1, 5, 1],
+      ["LIGHTNING_CFG", "glow.outerStrength", "Outer blur", "float", 1, 30, 0.5],
+      ["LIGHTNING_CFG", "glow.outerQuality", "Outer qual", "int", 1, 4, 1],
+      ["LIGHTNING_CFG", "glow.midStrength", "Mid blur", "float", 1, 20, 0.5],
+      ["LIGHTNING_CFG", "glow.midQuality", "Mid qual", "int", 1, 4, 1],
+      ["LIGHTNING_CFG", "glow.innerStrength", "Inner blur", "float", 1, 15, 0.5],
+      ["LIGHTNING_CFG", "glow.innerQuality", "Inner qual", "int", 1, 4, 1],
+      ["LIGHTNING_CFG", "glow.hotStrength", "Hot blur", "float", 0.5, 8, 0.1],
+      ["LIGHTNING_CFG", "glow.hotQuality", "Hot qual", "int", 1, 4, 1],
+    ],
+  },
+  {
+    group: "Combo Timing (sec)",
+    props: [
+      ["COMBO_TIMING", "anticipation", "Anticipation", "float", 0, 0.5, 0.005],
+      ["COMBO_TIMING", "strikeRise", "Strike rise", "float", 0.02, 0.5, 0.005],
+      ["COMBO_TIMING", "impact", "Impact", "float", 0.02, 0.3, 0.005],
+      ["COMBO_TIMING", "hold", "Hold", "float", 0.1, 2, 0.02],
+      ["COMBO_TIMING", "decay", "Decay", "float", 0.1, 1, 0.02],
+      ["COMBO_TIMING", "tileDelay", "Tile delay", "float", 0, 0.2, 0.005],
+    ],
+  },
+  {
+    group: "Particle Sparks",
+    props: [
+      ["SPARKS_CFG", "maxParticles", "Max particles", "int", 50, 1000, 10],
+      ["SPARKS_CFG", "burstCount", "Burst count", "int", 0, 200, 1],
+      ["SPARKS_CFG", "streamRate", "Stream/sec", "int", 0, 100, 2],
+      ["SPARKS_CFG", "lifeMin", "Life min", "float", 0, 1, 0.02],
+      ["SPARKS_CFG", "lifeMax", "Life max", "float", 0, 2, 0.05],
+      ["SPARKS_CFG", "speedMin", "Speed min", "float", 10, 200, 5],
+      ["SPARKS_CFG", "speedMax", "Speed max", "float", 20, 400, 10],
+      ["SPARKS_CFG", "gravity", "Gravity", "float", 0, 150, 5],
+      ["SPARKS_CFG", "sizeMin", "Size min", "float", 1, 10, 0.5],
+      ["SPARKS_CFG", "sizeMax", "Size max", "float", 1, 15, 0.5],
+    ],
+  },
+  {
+    group: "Post-Processing",
+    props: [
+      ["POST_CFG", "caMaxIntensity", "CA intensity", "float", 0, 20, 0.5],
+      ["POST_CFG", "shakeMaxAmp", "Shake amp", "float", 0, 20, 0.5],
+      ["POST_CFG", "shakeFreq", "Shake Hz", "float", 10, 60, 1],
+      ["POST_CFG", "vignetteIntensity", "Vignette", "float", 0, 1, 0.05],
+      ["POST_CFG", "gradingContrast", "Contrast", "float", 0.5, 2, 0.05],
+      ["POST_CFG", "gradingSaturate", "Saturation", "float", 0.5, 2, 0.05],
+      ["POST_CFG", "tileShakeSinAmp", "Tile sin amp", "float", 0, 8, 0.1],
+      ["POST_CFG", "tileShakeOffsetX", "Tile shake X", "float", 0, 10, 0.1],
+      ["POST_CFG", "tileShakeOffsetY", "Tile shake Y", "float", 0, 10, 0.1],
+    ],
+  },
+  {
+    group: "Idle Animation",
+    props: [
+      ["ANIM", "idle.glowBase", "Glow base", "float", 0, 1, 0.02],
+      ["ANIM", "idle.glowAmp", "Glow amp", "float", 0, 0.5, 0.02],
+      ["ANIM", "idle.scaleAmp", "Scale amp", "float", 0, 0.1, 0.005],
+      ["ANIM", "idle.speed", "Speed Hz", "float", 0.5, 5, 0.1],
+    ],
+  },
+  {
+    group: "Palette",
+    palette: [
+      ["palette", "bg", "BG"],
+      ["palette", "chrome", "Chrome"],
+      ["palette", "chromeSoft", "Chrome soft"],
+      ["palette", "cyan", "Cyan"],
+      ["palette", "violet", "Violet"],
+      ["palette", "pink", "Pink"],
+      ["palette", "blue", "Blue tag"],
+      ["palette", "red", "Red tag"],
+      ["palette", "darkButton", "Dark btn"],
+      ["palette", "white", "White"],
+      ["palette", "dim", "Dim"],
+      ["palette", "black", "Black"],
+    ],
+  },
+];
+
+function resolvePath(obj, path) {
+  const parts = path.split(".");
+  let cur = obj;
+  for (const p of parts) cur = cur[p];
+  return cur;
+}
+
+function setPath(obj, path, val) {
+  const parts = path.split(".");
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
+  cur[parts[parts.length - 1]] = val;
+}
+
+function initDashboard() {
+  const container = document.getElementById("dash-panel");
+  if (!container) return;
+
+  for (const section of CONTROLS) {
+    const sec = document.createElement("div");
+    sec.className = "dash-section";
+
+    const hdr = document.createElement("div");
+    hdr.className = "dash-section-hdr";
+    hdr.textContent = section.group;
+    hdr.addEventListener("click", () => sec.classList.toggle("collapsed"));
+    sec.appendChild(hdr);
+
+    const body = document.createElement("div");
+    body.className = "dash-section-body";
+
+    if (section.palette) {
+      for (const [cfg, key, label] of section.palette) {
+        const row = document.createElement("div");
+        row.className = "dash-row dash-palette";
+        const lbl = document.createElement("span");
+        lbl.className = "dash-label";
+        lbl.textContent = label;
+        const input = document.createElement("input");
+        input.type = "color";
+        const val = resolvePath(window.__CONFIG[cfg], key).toString(16).padStart(6, "0");
+        input.value = "#" + val;
+        input.addEventListener("input", () => {
+          setPath(window.__CONFIG[cfg], key, parseInt(input.value.slice(1), 16));
+        });
+        row.appendChild(lbl);
+        row.appendChild(input);
+        body.appendChild(row);
+      }
+    } else if (section.props) {
+      for (const [cfg, key, label, type, min, max, step] of section.props) {
+        const row = document.createElement("div");
+        row.className = "dash-row";
+        const lbl = document.createElement("span");
+        lbl.className = "dash-label";
+        lbl.textContent = label;
+
+        const input = document.createElement("input");
+        input.type = "range";
+        input.min = min;
+        input.max = max;
+        input.step = step;
+        const initial = resolvePath(window.__CONFIG[cfg], key);
+        input.value = initial;
+
+        const valSpan = document.createElement("span");
+        valSpan.className = "dash-value";
+        valSpan.textContent = type === "int" ? String(initial) : Number(initial).toFixed(step < 0.1 ? 3 : step < 1 ? 2 : step < 5 ? 1 : 0);
+
+        input.addEventListener("input", () => {
+          const raw = type === "int" ? parseInt(input.value) : parseFloat(input.value);
+          setPath(window.__CONFIG[cfg], key, raw);
+          valSpan.textContent = type === "int" ? String(raw) : raw.toFixed(step < 0.1 ? 3 : step < 1 ? 2 : step < 5 ? 1 : 0);
+        });
+
+        row.appendChild(lbl);
+        row.appendChild(input);
+        row.appendChild(valSpan);
+        body.appendChild(row);
+      }
+    }
+
+    sec.appendChild(body);
+    container.appendChild(sec);
+  }
+}
+
+function toggleDash() {
+  const panel = document.getElementById("dash-panel");
+  const btn = document.getElementById("dash-toggle");
+  if (!panel || !btn) return;
+  const open = panel.classList.toggle("dash-open");
+  btn.textContent = open ? "✕" : "⚙";
+  btn.classList.toggle("active", open);
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const toggle = document.createElement("button");
+  toggle.id = "dash-toggle";
+  toggle.textContent = "⚙";
+  toggle.title = "Tuning Dashboard";
+  toggle.addEventListener("click", toggleDash);
+  document.body.appendChild(toggle);
+
+  const panel = document.createElement("div");
+  panel.id = "dash-panel";
+  document.body.appendChild(panel);
+
+  let tries = 0;
+  const wait = setInterval(() => {
+    if (window.__CONFIG) { initDashboard(); clearInterval(wait); }
+    else if (++tries > 50) clearInterval(wait);
+  }, 100);
+});

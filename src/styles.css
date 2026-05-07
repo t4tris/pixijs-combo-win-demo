@@ -1,13 +1,25 @@
 :root {
   color-scheme: dark;
-  --page-bg: #100917;
+  --page-bg: #1f142a;
   --panel-bg: #1f142a;
   --chrome: #1c243b;
+  --chrome-soft: #26304e;
   --cyan: #4ff3f3;
   --violet: #b82cff;
   --hot-pink: #ff39d4;
+  --brand-tertiary: #d20000;
+  --button-primary-bg: #282828;
+  --button-secondary-bg: #4ff3f3;
   --text: #ffffff;
   --muted: #e6d3f9;
+  --text-tertiary: #171717;
+  --shadow-1: #252127;
+  --shadow-2: #423846;
+  --fill-alt: #002bff;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 28px;
+  --radius-xl: 44px;
 }
 
 * {
@@ -24,7 +36,7 @@ body {
   background:
     radial-gradient(circle at 20% 20%, rgba(79, 243, 243, 0.16), transparent 24rem),
     radial-gradient(circle at 80% 65%, rgba(255, 57, 212, 0.18), transparent 24rem),
-    linear-gradient(135deg, #120a1a, #27113d 52%, #0d0712);
+    linear-gradient(135deg, var(--page-bg), #27113d 52%, #0d0712);
   color: var(--text);
   font-family: Roboto, Arial, sans-serif;
 }
@@ -64,10 +76,11 @@ body {
 .eyebrow {
   margin: 0 0 12px;
   color: var(--cyan);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0;
   text-transform: uppercase;
+  line-height: 16px;
 }
 
 h1 {
@@ -80,8 +93,14 @@ h1 {
 .notes p:last-child {
   margin: 0;
   color: var(--muted);
-  font-size: 18px;
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1.5;
+}
+
+.notes strong {
+  color: var(--text);
+  font-weight: 500;
 }
 
 @media (max-width: 820px) {
@@ -110,4 +129,152 @@ h1 {
   .demo-shell {
     align-items: start;
   }
+}
+
+#dash-toggle {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  width: 32px;
+  height: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  background: var(--chrome);
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+#dash-toggle:hover,
+#dash-toggle.active {
+  background: var(--cyan);
+  color: var(--text-tertiary);
+}
+
+#dash-panel {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 999;
+  width: 220px;
+  max-height: calc(100vh - 20px);
+  overflow-y: auto;
+  background: rgba(28, 36, 59, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 0;
+  display: none;
+  font-family: Roboto, Arial, sans-serif;
+  font-size: 11px;
+  color: var(--muted);
+  scrollbar-width: thin;
+  scrollbar-color: var(--chrome-soft) transparent;
+}
+
+#dash-panel.dash-open {
+  display: block;
+  top: 48px;
+}
+
+#dash-panel::-webkit-scrollbar {
+  width: 4px;
+}
+
+#dash-panel::-webkit-scrollbar-thumb {
+  background: var(--chrome-soft);
+  border-radius: 4px;
+}
+
+.dash-section {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.dash-section:last-child {
+  border-bottom: none;
+}
+
+.dash-section-hdr {
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--cyan);
+  cursor: pointer;
+  user-select: none;
+  background: rgba(79, 243, 243, 0.06);
+}
+
+.dash-section-hdr:hover {
+  background: rgba(79, 243, 243, 0.12);
+}
+
+.dash-section.collapsed .dash-section-body {
+  display: none;
+}
+
+.dash-section-body {
+  padding: 4px 0;
+}
+
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+}
+
+.dash-label {
+  flex: 0 0 54px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 10px;
+}
+
+.dash-row input[type="range"] {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 4px;
+  accent-color: var(--cyan);
+  cursor: pointer;
+}
+
+.dash-row input[type="color"] {
+  width: 22px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.dash-row input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.dash-row input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 2px;
+}
+
+.dash-value {
+  flex: 0 0 32px;
+  text-align: right;
+  font-size: 9px;
+  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
+  color: var(--text);
+}
+
+.dash-palette .dash-label {
+  flex: 0 0 62px;
 }
