@@ -82,7 +82,7 @@ const text = {
 };
 
 // ── Auto-loop ───────────────────────────────────────────
-const AUTO_LOOP_INTERVAL = 6.8;     // seconds between auto-replays
+const AUTO_LOOP_INTERVAL = 1.0;     // seconds between auto-replays
 
 const app = new Application();
 await app.init({
@@ -845,7 +845,7 @@ function renderAllLightning(shape, sRaw, sProgress, impactPeak, time, fade) {
   }
   
   const alpha = fade;
-  const tColor0 = (sRaw * LIGHTNING_CFG.glow.cycleCount) % 1;
+  const tColor0 = (time * LIGHTNING_CFG.glow.cycleCount * 1.5) % 1;
   const colorOuter = lerpColor(palette.cyan, palette.violet, clamp(tColor0 * 2, 0, 1));
   const colorMid = lerpColor(palette.violet, palette.pink, clamp((tColor0 - 0.25) * 2, 0, 1));
   const colorInner = lerpColor(palette.pink, palette.white, clamp((tColor0 - 0.5) * 2, 0, 1));
@@ -897,7 +897,7 @@ function renderBranches(shape, sRaw, sProgress, time, fade, impactPeak) {
     const visible = pts.slice(0, Math.min(visibleCount, pts.length));
     const g = new Graphics();
     g.blendMode = "add";
-    drawPolyline(g, visible, { color: lerpColor(palette.cyan, palette.pink, clamp((sRaw * LIGHTNING_CFG.glow.cycleCount) % 1, 0, 1)), width: LIGHTNING_CFG.branches.renderWidth, alpha: LIGHTNING_CFG.branches.renderAlpha * fade * localFade, cap: "round", join: "round" });
+    drawPolyline(g, visible, { color: lerpColor(palette.cyan, palette.pink, clamp((time * LIGHTNING_CFG.glow.cycleCount * 1.5) % 1, 0, 1)), width: LIGHTNING_CFG.branches.renderWidth, alpha: LIGHTNING_CFG.branches.renderAlpha * fade * localFade, cap: "round", join: "round" });
     g.filters = [new BlurFilter({ strength: 2 })];
     branchesLayer.addChild(g);
   });
@@ -912,7 +912,7 @@ function renderSubBranches(shape, sRaw, sProgress, time, fade) {
     const visible = branch.path.slice(0, Math.min(visibleCount, branch.path.length));
     const g = new Graphics();
     g.blendMode = "add";
-    drawPolyline(g, visible, { color: lerpColor(palette.violet, palette.cyan, clamp((sRaw * LIGHTNING_CFG.glow.cycleCount) % 1, 0, 1)), width: LIGHTNING_CFG.branches.subRenderWidth, alpha: LIGHTNING_CFG.branches.subRenderAlpha * fade * localFade, cap: "round", join: "round" });
+    drawPolyline(g, visible, { color: lerpColor(palette.violet, palette.cyan, clamp((time * LIGHTNING_CFG.glow.cycleCount * 1.5) % 1, 0, 1)), width: LIGHTNING_CFG.branches.subRenderWidth, alpha: LIGHTNING_CFG.branches.subRenderAlpha * fade * localFade, cap: "round", join: "round" });
     branchesLayer.addChild(g);
   });
 }
@@ -1006,7 +1006,7 @@ function spawnSparks(point, count, intensity) {
       sprite.blendMode = "add";
       sp = { sprite };
     }
-    const angle = -Math.PI / 4 + (Math.random() - 0.5) * cfg.spreadAngle;
+    const angle = cfg.sparkAngle + (Math.random() - 0.5) * cfg.spreadAngle;
     const speed = cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin);
     sp.x = point.x + (Math.random() - 0.5) * 6;
     sp.y = point.y + (Math.random() - 0.5) * 6;

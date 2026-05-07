@@ -70,6 +70,10 @@ const CONTROLS = [
       ["LIGHTNING_CFG", "glow.innerQuality", "Inner qual", "int", 1, 4, 1],
       ["LIGHTNING_CFG", "glow.hotStrength", "Hot blur", "float", 0.5, 8, 0.1],
       ["LIGHTNING_CFG", "glow.hotQuality", "Hot qual", "int", 1, 4, 1],
+      ["palette", "cyan", "Outer color", "hex", 0, 0, 0],
+      ["palette", "violet", "Mid color", "hex", 0, 0, 0],
+      ["palette", "pink", "Inner color", "hex", 0, 0, 0],
+      ["palette", "white", "Core color", "hex", 0, 0, 0],
     ],
   },
   {
@@ -95,6 +99,8 @@ const CONTROLS = [
       ["SPARKS_CFG", "speedMax", "Speed max", "float", 20, 400, 10],
       ["SPARKS_CFG", "gravity", "Gravity", "float", 0, 150, 5],
       ["SPARKS_CFG", "horizontalAccel", "H-accel", "float", 0, 60, 1],
+      ["SPARKS_CFG", "spreadAngle", "Spread rad", "float", 0, 6.28, 0.05],
+      ["SPARKS_CFG", "sparkAngle", "Angle rad", "float", -3.14, 3.14, 0.05],
       ["SPARKS_CFG", "colorStart", "Color start", "hex", 0, 0, 0],
       ["SPARKS_CFG", "colorEnd", "Color end", "hex", 0, 0, 0],
       ["SPARKS_CFG", "sizeMin", "Size min", "float", 1, 10, 0.5],
@@ -126,23 +132,6 @@ const CONTROLS = [
       ["ANIM", "idle.speed", "Speed Hz", "float", 0.5, 5, 0.1],
     ],
   },
-  {
-    group: "Palette",
-    palette: [
-      ["palette", "bg", "BG"],
-      ["palette", "chrome", "Chrome"],
-      ["palette", "chromeSoft", "Chrome soft"],
-      ["palette", "cyan", "Cyan"],
-      ["palette", "violet", "Violet"],
-      ["palette", "pink", "Pink"],
-      ["palette", "blue", "Blue tag"],
-      ["palette", "red", "Red tag"],
-      ["palette", "darkButton", "Dark btn"],
-      ["palette", "white", "White"],
-      ["palette", "dim", "Dim"],
-      ["palette", "black", "Black"],
-    ],
-  },
 ];
 
 function resolvePath(obj, path) {
@@ -157,6 +146,32 @@ function setPath(obj, path, val) {
   let cur = obj;
   for (let i = 0; i < parts.length - 1; i++) cur = cur[parts[i]];
   cur[parts[parts.length - 1]] = val;
+}
+
+function deepAssign(target, source) {
+  for (const key of Object.keys(source)) {
+    if (source[key] && typeof source[key] === "object" && !Array.isArray(source[key])) {
+      if (!target[key]) target[key] = {};
+      deepAssign(target[key], source[key]);
+    } else {
+      target[key] = source[key];
+    }
+  }
+}
+
+function applyPreset(preset) {
+  const cfg = window.__CONFIG;
+  deepAssign(cfg.LIGHTNING_CFG, preset.LIGHTNING_CFG);
+  deepAssign(cfg.COMBO_TIMING, preset.COMBO_TIMING);
+  deepAssign(cfg.POST_CFG, preset.POST_CFG);
+  deepAssign(cfg.ANIM, preset.ANIM);
+  const sparks = JSON.parse(JSON.stringify(preset.SPARKS_CFG));
+  sparks.colorStart = parseInt(preset.SPARKS_CFG.colorStart.slice(1), 16);
+  sparks.colorEnd = parseInt(preset.SPARKS_CFG.colorEnd.slice(1), 16);
+  deepAssign(cfg.SPARKS_CFG, sparks);
+  for (const [k, v] of Object.entries(preset.palette)) {
+    cfg.palette[k] = parseInt(v.slice(1), 16);
+  }
 }
 
 function saveConfig() {
@@ -182,9 +197,59 @@ function saveConfig() {
   URL.revokeObjectURL(a.href);
 }
 
+function syncDashboard() {
+  document.querySelectorAll(".dash-row").forEach(row => {
+    const cfg = row.dataset.cfg;
+    const key = row.dataset.key;
+    const type = row.dataset.type;
+    if (!cfg || !key) return;
+    const val = resolvePath(window.__CONFIG[cfg], key);
+    const input = row.querySelector("input");
+    if (!input) return;
+    if (input.type === "color") {
+      input.value = "#" + val.toString(16).padStart(6, "0");
+    } else if (input.type === "range") {
+      input.value = val;
+      const valSpan = row.querySelector(".dash-value");
+      if (valSpan) {
+        const step = parseFloat(row.dataset.step) || 0.1;
+        valSpan.textContent = type === "int" ? String(val) : val.toFixed(step < 0.1 ? 3 : step < 1 ? 2 : step < 5 ? 1 : 0);
+      }
+    }
+  });
+}
+
 function initDashboard() {
   const container = document.getElementById("dash-panel");
   if (!container) return;
+
+  const header = document.createElement("div");
+  header.className = "dash-header";
+
+  const saveBtn = document.createElement("button");
+  saveBtn.id = "dash-save";
+  saveBtn.textContent = "💾 Save config.json";
+  saveBtn.addEventListener("click", saveConfig);
+  header.appendChild(saveBtn);
+
+  const presetsRow = document.createElement("div");
+  presetsRow.className = "dash-presets";
+  const presetsLabel = document.createElement("span");
+  presetsLabel.textContent = "Presets:";
+  presetsRow.appendChild(presetsLabel);
+
+  fetch("./presets.json").then(r => r.json()).then(presets => {
+    presets.forEach((preset, idx) => {
+      const btn = document.createElement("button");
+      btn.textContent = preset.name;
+      btn.title = preset.name;
+      btn.addEventListener("click", () => { applyPreset(preset); syncDashboard(); });
+      presetsRow.appendChild(btn);
+    });
+  });
+
+  header.appendChild(presetsRow);
+  container.appendChild(header);
 
   for (const section of CONTROLS) {
     const sec = document.createElement("div");
@@ -199,28 +264,14 @@ function initDashboard() {
     const body = document.createElement("div");
     body.className = "dash-section-body";
 
-    if (section.palette) {
-      for (const [cfg, key, label] of section.palette) {
-        const row = document.createElement("div");
-        row.className = "dash-row dash-palette";
-        const lbl = document.createElement("span");
-        lbl.className = "dash-label";
-        lbl.textContent = label;
-        const input = document.createElement("input");
-        input.type = "color";
-        const val = resolvePath(window.__CONFIG[cfg], key).toString(16).padStart(6, "0");
-        input.value = "#" + val;
-        input.addEventListener("input", () => {
-          setPath(window.__CONFIG[cfg], key, parseInt(input.value.slice(1), 16));
-        });
-        row.appendChild(lbl);
-        row.appendChild(input);
-        body.appendChild(row);
-      }
-    } else if (section.props) {
+    if (section.props) {
       for (const [cfg, key, label, type, min, max, step] of section.props) {
         const row = document.createElement("div");
         row.className = "dash-row";
+        row.dataset.cfg = cfg;
+        row.dataset.key = key;
+        row.dataset.type = type;
+        row.dataset.step = step;
         const lbl = document.createElement("span");
         lbl.className = "dash-label";
         lbl.textContent = label;
@@ -267,15 +318,6 @@ function initDashboard() {
     sec.appendChild(body);
     container.appendChild(sec);
   }
-
-  const footer = document.createElement("div");
-  footer.className = "dash-footer";
-  const saveBtn = document.createElement("button");
-  saveBtn.id = "dash-save";
-  saveBtn.textContent = "💾 Save config.json";
-  saveBtn.addEventListener("click", saveConfig);
-  footer.appendChild(saveBtn);
-  container.appendChild(footer);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

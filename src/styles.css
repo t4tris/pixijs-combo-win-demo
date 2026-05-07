@@ -247,24 +247,61 @@ h1 {
   flex: 0 0 78px;
 }
 
-.dash-footer {
+.dash-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   padding: 6px 8px;
-  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(28, 36, 59, 0.98);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
-.dash-footer button {
+.dash-header #dash-save {
   width: 100%;
-  padding: 5px 0;
+  padding: 6px 0;
   border: 1px solid rgba(255,255,255,0.12);
   border-radius: 4px;
   background: var(--cyan);
   color: var(--text-tertiary);
+  font-size: 12px;
+  cursor: pointer;
+  font-family: Roboto, sans-serif;
+  margin-bottom: 5px;
+}
+
+.dash-header #dash-save:hover {
+  background: var(--violet);
+  color: var(--text);
+}
+
+.dash-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  font-size: 10px;
+}
+
+.dash-presets span {
+  color: var(--muted);
+  margin-right: 2px;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.dash-presets button {
+  padding: 6px 10px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  background: var(--chrome);
+  color: var(--muted);
   font-size: 11px;
   cursor: pointer;
   font-family: Roboto, sans-serif;
+  white-space: nowrap;
 }
 
-.dash-footer button:hover {
-  background: var(--violet);
-  color: var(--text);
+.dash-presets button:hover {
+  background: var(--cyan);
+  color: var(--text-tertiary);
 }
