@@ -7,8 +7,6 @@ import {
   Filter,
   GlProgram,
   Graphics,
-  Particle,
-  ParticleContainer,
   Rectangle,
   RenderTexture,
   Sprite,
@@ -19,8 +17,9 @@ import {
 } from "https://cdn.jsdelivr.net/npm/pixi.js@8.18.1/dist/pixi.mjs";
 
 // ═══════════════════════════════════════════════════════════════
-// TUNING — all adjustable values live here.
-// Edit these to change layout, timing, visuals, colors.
+// TUNING — loaded from config.json at startup.
+// Edit config.json to change layout, timing, visuals, colors.
+// Use the dashboard (⚙) to tune live, then Save to persist.
 // ═══════════════════════════════════════════════════════════════
 
 // ── DOM anchor ──────────────────────────────────────────
@@ -53,133 +52,25 @@ const ASSET_SRC = {
   uiBalance: "./public/assets/ui/Label - Balance.png",
 };
 
-// ── Lightning geometry ──────────────────────────────────
-// Controls how the main bolt and its branches are generated.
-const LIGHTNING_CFG = {
-  mainSegments: 28,               // base segment count for the main bolt
-  subdivisionDepth: 2,            // fractal recursion depth (higher = more jagged)
-  jitterAmplitude: 22,            // max random offset per point (px) — controls roughness
-  verticalJitterMult: 1.5,        // amplifies vertical deviation relative to horizontal (1 = even, >1 = taller zigzags)
-  noiseScale: 0.7,                // organic-noise blend factor (0 = pure random, 1 = pure sine)
+// ── Config (loaded from config.json) ────────────────────
+let LIGHTNING_CFG, COMBO_TIMING, SPARKS_CFG, POST_CFG, ANIM, palette;
 
-  branches: {
-    count: 8,                     // primary branches spawned per strike
-    startProgress: 0.25,          // when branches start appearing (0..1 along strike)
-    endProgress: 0.8,             // when branches fade out (0..1)
-    angleRange: [-70, 70],        // angle range from main-bolt direction (degrees)
-    lengthMin: 0.15,              // shortest branch (fraction of diagonal width)
-    lengthMax: 0.45,              // longest branch
-    subBranchChance: 0.25,        // probability a branch spawns a sub-branch (0..1)
-    subBranchLength: 0.3,         // sub-branch length relative to parent
-    renderAlpha: 0.85,            // stroke alpha of primary branches
-    renderWidth: 3.5,             // stroke width of primary branches (px)
-    subRenderAlpha: 0.6,          // stroke alpha of sub-branches
-    subRenderWidth: 2,            // stroke width of sub-branches (px)
-  },
-
-  wobble: {
-    baseHz: 12,                   // per-frame wobble frequency during hold (Hz)
-    impactHz: 22,                 // extra wobble frequency during impact
-    baseAmp: 2.8,                 // wobble amplitude during hold (px)
-    impactAmp: 7,                 // extra wobble during impact (px)
-  },
-
-  arcs: {
-    maxActive: 16,                // max concurrent electric arcs
-    spawnPerFrame: 4,             // arcs spawned per 60fps-tick during hold
-    segments: 5,                  // zig-zag segments per arc
-    jitter: 10,                   // random offset per arc segment (px)
-    lifeMin: 0.04,                // shortest arc lifetime (sec)
-    lifeMax: 0.14,                // longest arc lifetime (sec)
-    widthMin: 1.5,                // thinnest arc stroke (px)
-    widthMax: 4,                  // thickest arc stroke (px)
-  },
-
-  corona: {
-    count: 30,                    // number of corona discharges along the bolt
-    length: 12,                   // corona spike length (px)
-    segments: 4,                  // line segments per corona spike
-    alphaMin: 0.08,               // dimmest corona alpha
-    alphaMax: 0.35,               // brightest corona alpha (when pulsing)
-    freqHz: 38,                   // corona pulse frequency (Hz)
-  },
-
-  glow: {
-    outerStrength: 14,            // outer-glow BlurFilter strength
-    outerQuality: 4,              // outer-glow filter quality (1-4, higher = smoother/slower)
-    midStrength: 7,               // mid-glow BlurFilter strength
-    midQuality: 4,
-    innerStrength: 3,             // inner glow
-    innerQuality: 3,
-    hotStrength: 1.5,             // hot-core glow (tight blur)
-    hotQuality: 2,
-    cycleCount: 2,                // number of color cycles (cyan→pink→cyan…) during bolt lifetime
-  },
-};
-
-// ── Combo animation timing (seconds) ────────────────────
-const COMBO_TIMING = {
-  anticipation: 0.064,            // delay before lightning appears
-  strikeRise: 0.096,              // bolt growth from 0 to full length
-  impact: 0.064,                  // peak impact (shake + sparks burst)
-  hold: 0.48,                     // steady lightning hold
-  decay: 0.32,                    // fade-out duration
-  tileDelay: 0.04,                // stagger delay per tile on the win path
-};
-
-// ── Particle sparks ─────────────────────────────────────
-const SPARKS_CFG = {
-  maxParticles: 500,              // pool size (ParticleContainer cap)
-  burstCount: 80,                 // sparks spawned on impact (once)
-  streamRate: 40,                 // sparks spawned per second during hold
-  lifeMin: 0.2,                   // shortest spark life (sec)
-  lifeMax: 0.6,                   // longest spark life (sec)
-  speedMin: 40,                   // slowest spark speed (px/sec)
-  speedMax: 180,                  // fastest spark speed (px/sec)
-  gravity: 50,                    // downward acceleration (px/sec²)
-  spreadAngle: 1.4,              // random angle spread around bolt direction (rad)
-  sizeMin: 2,                     // smallest spark (px diameter)
-  sizeMax: 7,                     // largest spark (px diameter)
-};
-
-// ── Cinematic post-processing ───────────────────────────
-const POST_CFG = {
-  caMaxIntensity: 8,              // chromatic-aberration RGB split on impact (1 ≈ 1.5 px, 8 ≈ 6 px)
-  shakeMaxAmp: 0,                 // screen-shake amplitude on impact (px)
-  shakeFreq: 30,                  // screen-shake frequency (Hz)
-  vignetteIntensity: 0.35,        // vignette darkening during combo (0 = none, 1 = fully dark corners)
-  gradingContrast: 1.15,          // contrast boost during combo (1.0 = no change)
-  gradingSaturate: 1.25,          // saturation boost during combo (1.0 = no change)
-  tileShakeSinAmp: 2.5,           // tile-oscillation sin-amplitude during impact
-  tileShakeOffsetX: 2.8,          // horizontal tile-shake multiplier (px)
-  tileShakeOffsetY: 2.0,          // vertical tile-shake multiplier (px)
-};
-
-// ── Idle animation ──────────────────────────────────────
-const ANIM = {
-  idle: {
-    glowBase: 0.42,               // base alpha of idle tile glow
-    glowAmp: 0.26,                // idle glow pulse amplitude
-    scaleAmp: 0.03,               // idle scale pulse amplitude
-    speed: 2.2,                   // idle pulse frequency (Hz)
-  },
-};
-
-// ── Color palette (0xRRGGBB hex) ────────────────────────
-const palette = {
-  bg: 0x1f142a,                   // main background
-  chrome: 0x1c243b,               // header / status bar
-  chromeSoft: 0x26304e,           // header accent
-  cyan: 0x4ff3f3,                 // primary accent — outer glow, branches
-  violet: 0xb82cff,               // secondary accent — mid glow
-  pink: 0xff39d4,                 // hot accent — inner glow, hot core
-  blue: 0x002bff,                 // price-tag fill
-  darkButton: 0x282828,           // icon-button fill
-  black: 0x101014,                // near-black
-  white: 0xffffff,                // pure white — lightning core
-  dim: 0x6e6078,                  // muted / disabled
-  red: 0xd20000,                  // special price tag
-};
+async function loadConfig() {
+  const res = await fetch("./config.json");
+  const json = await res.json();
+  palette = {};
+  for (const [k, v] of Object.entries(json.palette)) {
+    palette[k] = parseInt(v.slice(1), 16);
+  }
+  LIGHTNING_CFG = json.LIGHTNING_CFG;
+  COMBO_TIMING = json.COMBO_TIMING;
+  SPARKS_CFG = json.SPARKS_CFG;
+  SPARKS_CFG.colorStart = parseInt(json.SPARKS_CFG.colorStart.slice(1), 16);
+  SPARKS_CFG.colorEnd = parseInt(json.SPARKS_CFG.colorEnd.slice(1), 16);
+  POST_CFG = json.POST_CFG;
+  ANIM = json.ANIM;
+}
+await loadConfig();
 
 // ── Text styles ─────────────────────────────────────────
 const text = {
@@ -518,15 +409,15 @@ function createLightningLayers() {
   scene.addChild(lightningRoot);
 
   bloomRT = RenderTexture.create({
-    width: WIDTH >> 1,
-    height: HEIGHT >> 1,
-    resolution: window.devicePixelRatio >= 2 ? 1 : 1,
+    width: WIDTH,
+    height: HEIGHT,
+    resolution: 0.5,
   });
 
   bloomFilter = new BlurFilter({ strength: 16, quality: 4 });
 
   bloomSprite = new Sprite(bloomRT);
-  bloomSprite.scale.set(2);
+  bloomSprite.scale.set(1);
   bloomSprite.blendMode = "add";
   bloomSprite.alpha = 0;
   bloomSprite.filters = [bloomFilter];
@@ -574,10 +465,7 @@ function createLightningLayers() {
   coreLayer.addChild(coronaGfx);
 
   sparkTexture = createSparkTexture();
-  sparkContainer = new ParticleContainer({
-    dynamicProperties: { position: true, rotation: true, color: true, uvs: true },
-    maxSize: SPARKS_CFG.maxParticles,
-  });
+  sparkContainer = new Container();
   sparkContainer.blendMode = "add";
   coreLayer.addChild(sparkContainer);
 
@@ -988,7 +876,7 @@ function renderAllLightning(shape, sRaw, sProgress, impactPeak, time, fade) {
   bloomFilter.strength = 12 + impactPeak * 6;
   app.renderer.render({ container: bloomLayer, target: bloomRT, clear: true });
   bloomSprite.texture = bloomRT;
-  bloomSprite.scale.set(2);
+  bloomSprite.scale.set(1);
 }
 
 function drawPolyline(g, pts, style) {
@@ -1113,7 +1001,10 @@ function spawnSparks(point, count, intensity) {
   for (let i = 0; i < count; i += 1) {
     let sp = sparksPool.pop();
     if (!sp) {
-      sp = { particle: new Particle({ texture: sparkTexture, x: 0, y: 0, scaleX: 1, scaleY: 1, anchorX: 0.5, anchorY: 0.5, rotation: 0, color: 0xffffff }) };
+      const sprite = new Sprite(sparkTexture);
+      sprite.anchor.set(0.5);
+      sprite.blendMode = "add";
+      sp = { sprite };
     }
     const angle = -Math.PI / 4 + (Math.random() - 0.5) * cfg.spreadAngle;
     const speed = cfg.speedMin + Math.random() * (cfg.speedMax - cfg.speedMin);
@@ -1121,18 +1012,20 @@ function spawnSparks(point, count, intensity) {
     sp.y = point.y + (Math.random() - 0.5) * 6;
     sp.vx = Math.cos(angle) * speed;
     sp.vy = Math.sin(angle) * speed;
+    sp.ax = (Math.random() - 0.5) * 2 * cfg.horizontalAccel;
     sp.age = 0;
     sp.life = cfg.lifeMin + Math.random() * (cfg.lifeMax - cfg.lifeMin);
     sp.size = cfg.sizeMin + Math.random() * (cfg.sizeMax - cfg.sizeMin);
-    sp.color = [palette.cyan, palette.pink, palette.violet, palette.white][Math.floor(Math.random() * 4)];
+    sp.endScale = cfg.scaleDecayMin + Math.random() * (cfg.scaleDecayMax - cfg.scaleDecayMin);
+    sp.startColor = cfg.colorStart;
+    sp.endColor = cfg.colorEnd;
     sp.intensity = intensity;
-    sp.particle.x = sp.x;
-    sp.particle.y = sp.y;
-    sp.particle.color = sp.color;
-    sp.particle.scaleX = sp.size / 7;
-    sp.particle.scaleY = sp.size / 7;
-    sp.particle.alpha = 1;
-    sparkContainer.addParticle(sp.particle);
+    sp.sprite.x = sp.x;
+    sp.sprite.y = sp.y;
+    sp.sprite.scale.set(sp.size / 7);
+    sp.sprite.alpha = 1;
+    sp.sprite.tint = sp.startColor;
+    sparkContainer.addChild(sp.sprite);
     sparks.push(sp);
   }
 }
@@ -1143,22 +1036,24 @@ function updateSparks(dt) {
     const sp = sparks[i];
     sp.age += dt;
     if (sp.age >= sp.life) {
-      sparkContainer.removeParticle(sp.particle);
+      sparkContainer.removeChild(sp.sprite);
       sparks.splice(i, 1);
       sparksPool.push(sp);
       continue;
     }
     const t = sp.age / sp.life;
+    const tEased = easeOutCubic(t);
     sp.x += sp.vx * dt;
     sp.y += sp.vy * dt;
     sp.vy += cfg.gravity * dt * sp.intensity;
-    sp.vx *= 0.995;
-    sp.particle.x = sp.x;
-    sp.particle.y = sp.y;
-    sp.particle.alpha = 1 - t;
-    const size = sp.size * (1 - t * 0.7);
-    sp.particle.scaleX = size / 7;
-    sp.particle.scaleY = size / 7;
+    sp.vx += sp.ax * dt;
+    sp.vx *= 0.998;
+    sp.sprite.x = sp.x;
+    sp.sprite.y = sp.y;
+    sp.sprite.alpha = 1 - tEased;
+    const size = sp.size * lerp(1, sp.endScale, tEased);
+    sp.sprite.scale.set(size / 7);
+    sp.sprite.tint = lerpColor(sp.startColor, sp.endColor, tEased);
   }
 }
 

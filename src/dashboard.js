@@ -94,8 +94,13 @@ const CONTROLS = [
       ["SPARKS_CFG", "speedMin", "Speed min", "float", 10, 200, 5],
       ["SPARKS_CFG", "speedMax", "Speed max", "float", 20, 400, 10],
       ["SPARKS_CFG", "gravity", "Gravity", "float", 0, 150, 5],
+      ["SPARKS_CFG", "horizontalAccel", "H-accel", "float", 0, 60, 1],
+      ["SPARKS_CFG", "colorStart", "Color start", "hex", 0, 0, 0],
+      ["SPARKS_CFG", "colorEnd", "Color end", "hex", 0, 0, 0],
       ["SPARKS_CFG", "sizeMin", "Size min", "float", 1, 10, 0.5],
       ["SPARKS_CFG", "sizeMax", "Size max", "float", 1, 15, 0.5],
+      ["SPARKS_CFG", "scaleDecayMin", "Scale end min", "float", 0, 0.5, 0.01],
+      ["SPARKS_CFG", "scaleDecayMax", "Scale end max", "float", 0, 0.5, 0.01],
     ],
   },
   {
@@ -154,6 +159,29 @@ function setPath(obj, path, val) {
   cur[parts[parts.length - 1]] = val;
 }
 
+function saveConfig() {
+  const src = window.__CONFIG;
+  const data = {
+    LIGHTNING_CFG: JSON.parse(JSON.stringify(src.LIGHTNING_CFG)),
+    COMBO_TIMING: JSON.parse(JSON.stringify(src.COMBO_TIMING)),
+    SPARKS_CFG: JSON.parse(JSON.stringify(src.SPARKS_CFG)),
+    POST_CFG: JSON.parse(JSON.stringify(src.POST_CFG)),
+    ANIM: JSON.parse(JSON.stringify(src.ANIM)),
+    palette: {},
+  };
+  for (const [k, v] of Object.entries(src.palette)) {
+    data.palette[k] = "#" + v.toString(16).padStart(6, "0");
+  }
+  data.SPARKS_CFG.colorStart = "#" + src.SPARKS_CFG.colorStart.toString(16).padStart(6, "0");
+  data.SPARKS_CFG.colorEnd = "#" + src.SPARKS_CFG.colorEnd.toString(16).padStart(6, "0");
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "config.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function initDashboard() {
   const container = document.getElementById("dash-panel");
   if (!container) return;
@@ -197,6 +225,20 @@ function initDashboard() {
         lbl.className = "dash-label";
         lbl.textContent = label;
 
+        if (type === "hex") {
+          const input = document.createElement("input");
+          input.type = "color";
+          const val = resolvePath(window.__CONFIG[cfg], key).toString(16).padStart(6, "0");
+          input.value = "#" + val;
+          input.addEventListener("input", () => {
+            setPath(window.__CONFIG[cfg], key, parseInt(input.value.slice(1), 16));
+          });
+          row.appendChild(lbl);
+          row.appendChild(input);
+          body.appendChild(row);
+          continue;
+        }
+
         const input = document.createElement("input");
         input.type = "range";
         input.min = min;
@@ -225,25 +267,18 @@ function initDashboard() {
     sec.appendChild(body);
     container.appendChild(sec);
   }
-}
 
-function toggleDash() {
-  const panel = document.getElementById("dash-panel");
-  const btn = document.getElementById("dash-toggle");
-  if (!panel || !btn) return;
-  const open = panel.classList.toggle("dash-open");
-  btn.textContent = open ? "✕" : "⚙";
-  btn.classList.toggle("active", open);
+  const footer = document.createElement("div");
+  footer.className = "dash-footer";
+  const saveBtn = document.createElement("button");
+  saveBtn.id = "dash-save";
+  saveBtn.textContent = "💾 Save config.json";
+  saveBtn.addEventListener("click", saveConfig);
+  footer.appendChild(saveBtn);
+  container.appendChild(footer);
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const toggle = document.createElement("button");
-  toggle.id = "dash-toggle";
-  toggle.textContent = "⚙";
-  toggle.title = "Tuning Dashboard";
-  toggle.addEventListener("click", toggleDash);
-  document.body.appendChild(toggle);
-
   const panel = document.createElement("div");
   panel.id = "dash-panel";
   document.body.appendChild(panel);
