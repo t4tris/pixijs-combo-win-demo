@@ -20,12 +20,13 @@ Open `http://localhost:4173`.
 
 ```
 Slot/
-├── index.html              # HTML shell (phone frame + notes + dashboard)
-├── config.json             # ALL tuning values — edit for defaults, Save button exports
+├── index.html              # HTML shell (phone frame + notes)
+├── config.json             # Startup tuning defaults
+├── presets.json            # 9 lightning preset variants
 ├── vercel.json             # Vercel static deployment
 ├── src/
-│   ├── main.js             # PixiJS app (~1070 lines): setup, scene, lightning, combo
-│   ├── dashboard.js        # Live tuning panel: sliders, color pickers, Save button
+│   ├── main.js             # PixiJS app (~1220 lines): setup, scene, lightning, combo
+│   ├── dashboard.js        # Live tuning panel: sliders, colors, presets, Save
 │   └── styles.css          # Page layout, phone frame, dashboard
 ├── public/assets/
 │   ├── backgrounds/        # bg 1.png, game_board_bg.png
@@ -35,52 +36,78 @@ Slot/
 └── emitter.json            # Reference (effects ported to spark system)
 ```
 
-## Config (`config.json`)
+## Config (`config.json` + `presets.json`)
 
-All tuning values live in a single JSON file, loaded at startup. Palette colors stored as hex strings (`"#4ff3f3"`).
+All tuning values live in JSON files, loaded at startup. Colors stored as hex strings (`"#4ff3f3"`).
 
 **Workflow:**
 1. Edit `config.json` → restart → new defaults
 2. Tune live via dashboard sliders/color pickers
-3. Click **💾 Save config.json** → downloads current state
-4. Replace root `config.json` with downloaded file → settings persisted
+3. Click a **preset** → instantly switches to a pre-configured lightning style
+4. Click **💾 Save config.json** → downloads current state
+5. Replace root `config.json` with downloaded file → settings persisted
+
+## Presets
+
+9 lightning "personalities" — one click to completely change the aesthetic:
+
+| Preset | Palette | Character |
+|--------|---------|-----------|
+| **Default** | Cyan/Violet/Pink | Balanced reference look |
+| **Wild Arc** | Cyan/Violet/Pink | Chaotic branches, dense electric arcs |
+| **Photon Burst** | White | Supernova flash, blinding bloom |
+| **Spark Storm** | Neon Cyan/Magenta | Firework vortex — 360° spark explosion |
+| **Molten Core** | Orange/Red | Volcanic magma, heavy gravity sparks |
+| **Pink Storm** | Pink/Magenta | Pink-dominant, dense spark rain |
+| **Cyber Grid** | Cyan/Blue | Sharp cyan arcs, sci-fi aesthetic |
+| **Void Surge** | Black/Violet | Dark abyss, piercing white core |
+| **Zeus Fury** | Gold/Amber | Divine thunderbolt, massive bloom |
 
 ## Tuning Dashboard
 
-Always-visible panel in the top-right corner (scrollable, 12 collapsible sections):
+Always-visible panel (top-right, 280px). **Sticky header** with Save button and 9 preset buttons. 11 collapsible sections:
 
 | Section | Key parameters |
 |---------|---------------|
-| Lightning Geometry | Jitter amp, vertical multiplier, fractal depth |
+| Lightning Geometry | Jitter, vertical multiplier, fractal depth, segments |
 | Branches | Count, alpha, width, angles, sub-branch params |
 | Wobble | Base & impact frequency/amplitude |
 | Electric Arcs | Pool size, spawn rate, segments, lifetime |
 | Corona Discharge | Count, length, alpha, pulse frequency |
-| Glow Layers | Blur strengths, quality, color cycle count |
+| Glow Layers | Blur strengths, quality, cycle count, glow colors |
 | Combo Timing | All 5 animation phase durations |
-| Particle Sparks | Pool, burst, stream, speed, h-accel, scale decay, color lerp |
+| Particle Sparks | Pool, burst, stream, speed, gravity, spread, angle, scale decay, color lerp |
 | Post-Processing | CA, shake, vignette, contrast, saturation, tile jitter |
 | Idle Animation | Glow pulse & scale oscillation |
-| Palette | 12 colors (hex pickers) |
 
-Changes apply instantly — every value is read from `window.__CONFIG` on each render frame.
+Changes apply instantly — every value is read from `window.__CONFIG` on each render frame. Preset changes also sync the dashboard UI to match.
 
 ## Spark Effects
 
 Ported from `emitter.json`:
 
+- **Direction** — sparks fly along the bolt (45°), configurable via `sparkAngle` + `spreadAngle` (up to 360°)
 - **Scale decay** — sparks shrink to 15-35% of original size over lifetime
-- **Color lerp** — cyan (#4ff3f3) → pink (#ff39d4) with easing
+- **Color lerp** — cyan → pink (or custom) with easing over lifetime
 - **Horizontal scatter** — sideways drift for organic chaos
-- **Alpha fade** — easeOutCubic opacity falloff
+- **Zero gravity mode** — sparks float in all directions (Spark Storm preset)
+
+## Glow Color Cycling
+
+Time-based color cycling runs continuously through all animation phases:
+`tColor0 = (elapsed × cycleCount × 1.5) % 1`
+
+With `cycleCount: 2`, ~2 full color transitions visible over the hold phase. Outer/Mid/Inner/Core glow colors independently configurable.
 
 ## Animation Phases
 
 1. **anticipation** (0.064 s) — tiles prepare, lightning hidden
 2. **strikeRise** (0.096 s) — bolt grows from start to end
 3. **impact** (0.064 s) — chromatic aberration peak, spark burst, tile shake
-4. **hold** (0.48 s) — steady lightning, arcs, corona, particle stream
+4. **hold** (0.48 s) — steady lightning, arcs, corona, particle stream, color cycling
 5. **decay** (0.32 s) — fade-out
+
+Auto-loop triggers every **3.4 s** when idle.
 
 ## Tech Stack
 
@@ -96,5 +123,5 @@ Ported from `emitter.json`:
 - Falls back to WebGL1 gracefully (custom GLSL filters wrapped in try/catch).
 - `ParticleContainer` replaced with `Container<Sprite>` — v8.18.1 doesn't properly init dynamic `scale`/`alpha` buffers.
 - `emitter.json` is reference-only — its effects (scale decay, color lerp, h-accel) were ported to the Sprite system.
-- Screen shake disabled (`shakeMaxAmp: 0`) — enable via dashboard or `config.json`.
+- Screen shake disabled by default (`shakeMaxAmp: 0`) — enable via dashboard or config.
 - No build step — just serve static files.
