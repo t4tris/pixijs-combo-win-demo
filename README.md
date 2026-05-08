@@ -25,8 +25,8 @@ Slot/
 ├── presets.json            # 9 lightning preset variants
 ├── vercel.json             # Vercel static deployment
 ├── src/
-│   ├── main.js             # PixiJS app (~1220 lines): setup, scene, lightning, combo
-│   ├── dashboard.js        # Live tuning panel: sliders, colors, presets, Save
+│   ├── main.js             # PixiJS app (~1050 lines): setup, scene, lightning, combo
+│   ├── dashboard.js        # Live tuning panel: sliders, colors, presets, Mutate, help tooltips
 │   └── styles.css          # Page layout, phone frame, dashboard
 ├── public/assets/
 │   ├── backgrounds/        # bg 1.png, game_board_bg.png
@@ -42,10 +42,12 @@ All tuning values live in JSON files, loaded at startup. Colors stored as hex st
 
 **Workflow:**
 1. Edit `config.json` → restart → new defaults
-2. Tune live via dashboard sliders/color pickers
+2. Tune live via dashboard sliders/color pickers — every parameter has a `?` tooltip
 3. Click a **preset** → instantly switches to a pre-configured lightning style
-4. Click **💾 Save config.json** → downloads current state
-5. Replace root `config.json` with downloaded file → settings persisted
+4. Click **+** → save current config as a new preset (auto-named `"Custom N"`)
+5. Hover a preset → click `×` to delete it
+6. Click **💾 Save config.json** → downloads current state
+7. Click **💾 Save presets.json** → downloads the full presets array
 
 ## 🔄 Mutate
 
@@ -76,7 +78,7 @@ Each click picks random numeric parameters from the config and applies multiplic
 
 ## Tuning Dashboard
 
-Always-visible panel (top-right, 280px). **Sticky header** with Save button and 9 preset buttons. 11 collapsible sections:
+Always-visible panel (top-right, 280px). **Sticky header** with Save buttons, 9 preset buttons, `+` to add current config as preset, `×` on hover to delete, and 🔄 Mutate controls. 11 collapsible sections, each parameter with a `?` tooltip describing its effect.
 
 | Section | Key parameters |
 |---------|---------------|

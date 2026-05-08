@@ -59,7 +59,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.064, "strikeRise": 0.096, "impact": 0.064, "hold": 0.48, "decay": 0.32, "tileDelay": 0.04 },
     "SPARKS_CFG": { "maxParticles": 500, "burstCount": 80, "streamRate": 40, "lifeMin": 0.2, "lifeMax": 0.6, "speedMin": 40, "speedMax": 180, "gravity": 50, "horizontalAccel": 18, "spreadAngle": 1.4, "sparkAngle": 0.785, "sizeMin": 2, "sizeMax": 7, "scaleDecayMin": 0.15, "scaleDecayMax": 0.35, "colorStart": "#4ff3f3", "colorEnd": "#ff39d4" },
-    "POST_CFG": { "caMaxIntensity": 8, "shakeMaxAmp": 0, "shakeFreq": 30, "vignetteIntensity": 0.35, "gradingContrast": 1.15, "gradingSaturate": 1.25, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.8, "tileShakeOffsetY": 2 },
+    "POST_CFG": { "caMaxIntensity": 8, "vignetteIntensity": 0.35, "gradingContrast": 1.15, "gradingSaturate": 1.25, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.8, "tileShakeOffsetY": 2 },
     "ANIM": { "idle": { "glowBase": 0.42, "glowAmp": 0.26, "scaleAmp": 0.03, "speed": 2.2 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#4ff3f3", "violet": "#b82cff", "pink": "#ff39d4", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -84,7 +84,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.064, "strikeRise": 0.096, "impact": 0.064, "hold": 0.48, "decay": 0.32, "tileDelay": 0.04 },
     "SPARKS_CFG": { "maxParticles": 500, "burstCount": 100, "streamRate": 50, "lifeMin": 0.15, "lifeMax": 0.5, "speedMin": 50, "speedMax": 220, "gravity": 45, "horizontalAccel": 22, "spreadAngle": 1.8, "sparkAngle": 0.785, "sizeMin": 2, "sizeMax": 8, "scaleDecayMin": 0.12, "scaleDecayMax": 0.3, "colorStart": "#4ff3f3", "colorEnd": "#ff39d4" },
-    "POST_CFG": { "caMaxIntensity": 10, "shakeMaxAmp": 0, "shakeFreq": 30, "vignetteIntensity": 0.4, "gradingContrast": 1.2, "gradingSaturate": 1.3, "tileShakeSinAmp": 3, "tileShakeOffsetX": 3.2, "tileShakeOffsetY": 2.4 },
+    "POST_CFG": { "caMaxIntensity": 10, "vignetteIntensity": 0.4, "gradingContrast": 1.2, "gradingSaturate": 1.3, "tileShakeSinAmp": 3, "tileShakeOffsetX": 3.2, "tileShakeOffsetY": 2.4 },
     "ANIM": { "idle": { "glowBase": 0.42, "glowAmp": 0.26, "scaleAmp": 0.03, "speed": 2.2 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#4ff3f3", "violet": "#b82cff", "pink": "#ff39d4", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -109,7 +109,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.04, "strikeRise": 0.04, "impact": 0.06, "hold": 0.3, "decay": 0.5, "tileDelay": 0.02 },
     "SPARKS_CFG": { "maxParticles": 600, "burstCount": 150, "streamRate": 70, "lifeMin": 0.08, "lifeMax": 0.3, "speedMin": 60, "speedMax": 300, "gravity": 30, "horizontalAccel": 15, "spreadAngle": 1.8, "sparkAngle": 0.785, "sizeMin": 2, "sizeMax": 6, "scaleDecayMin": 0.05, "scaleDecayMax": 0.18, "colorStart": "#ffffff", "colorEnd": "#d0d0ff" },
-    "POST_CFG": { "caMaxIntensity": 20, "shakeMaxAmp": 2, "shakeFreq": 40, "vignetteIntensity": 0.6, "gradingContrast": 1.5, "gradingSaturate": 0.6, "tileShakeSinAmp": 3, "tileShakeOffsetX": 3.5, "tileShakeOffsetY": 2.5 },
+    "POST_CFG": { "caMaxIntensity": 20, "vignetteIntensity": 0.6, "gradingContrast": 1.5, "gradingSaturate": 0.6, "tileShakeSinAmp": 3, "tileShakeOffsetX": 3.5, "tileShakeOffsetY": 2.5 },
     "ANIM": { "idle": { "glowBase": 0.35, "glowAmp": 0.2, "scaleAmp": 0.02, "speed": 2.5 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#ffffff", "violet": "#e0e0ff", "pink": "#ffffff", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -134,7 +134,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.04, "strikeRise": 0.06, "impact": 0.06, "hold": 0.55, "decay": 0.3, "tileDelay": 0.02 },
     "SPARKS_CFG": { "maxParticles": 700, "burstCount": 200, "streamRate": 80, "lifeMin": 0.2, "lifeMax": 0.6, "speedMin": 80, "speedMax": 350, "gravity": 0, "horizontalAccel": 40, "spreadAngle": 6.28, "sparkAngle": 0, "sizeMin": 2, "sizeMax": 8, "scaleDecayMin": 0.08, "scaleDecayMax": 0.2, "colorStart": "#00ffff", "colorEnd": "#ff00ff" },
-    "POST_CFG": { "caMaxIntensity": 14, "shakeMaxAmp": 0, "shakeFreq": 35, "vignetteIntensity": 0.4, "gradingContrast": 1.25, "gradingSaturate": 1.35, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.5, "tileShakeOffsetY": 2 },
+    "POST_CFG": { "caMaxIntensity": 14, "vignetteIntensity": 0.4, "gradingContrast": 1.25, "gradingSaturate": 1.35, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.5, "tileShakeOffsetY": 2 },
     "ANIM": { "idle": { "glowBase": 0.4, "glowAmp": 0.22, "scaleAmp": 0.03, "speed": 2.4 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#00ffff", "violet": "#ff00ff", "pink": "#ff0066", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -159,7 +159,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.08, "strikeRise": 0.12, "impact": 0.08, "hold": 0.7, "decay": 0.5, "tileDelay": 0.05 },
     "SPARKS_CFG": { "maxParticles": 550, "burstCount": 100, "streamRate": 45, "lifeMin": 0.15, "lifeMax": 0.5, "speedMin": 30, "speedMax": 150, "gravity": 100, "horizontalAccel": 8, "spreadAngle": 1.2, "sparkAngle": 0.785, "sizeMin": 3, "sizeMax": 9, "scaleDecayMin": 0.1, "scaleDecayMax": 0.25, "colorStart": "#ff8c00", "colorEnd": "#ff0000" },
-    "POST_CFG": { "caMaxIntensity": 6, "shakeMaxAmp": 0, "shakeFreq": 25, "vignetteIntensity": 0.45, "gradingContrast": 1.25, "gradingSaturate": 1.4, "tileShakeSinAmp": 3, "tileShakeOffsetX": 3, "tileShakeOffsetY": 2.5 },
+    "POST_CFG": { "caMaxIntensity": 6, "vignetteIntensity": 0.45, "gradingContrast": 1.25, "gradingSaturate": 1.4, "tileShakeSinAmp": 3, "tileShakeOffsetX": 3, "tileShakeOffsetY": 2.5 },
     "ANIM": { "idle": { "glowBase": 0.5, "glowAmp": 0.2, "scaleAmp": 0.03, "speed": 1.8 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#ff8c00", "violet": "#ff4500", "pink": "#ff0000", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffe4b0", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -184,7 +184,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.064, "strikeRise": 0.096, "impact": 0.064, "hold": 0.48, "decay": 0.32, "tileDelay": 0.04 },
     "SPARKS_CFG": { "maxParticles": 500, "burstCount": 120, "streamRate": 60, "lifeMin": 0.18, "lifeMax": 0.55, "speedMin": 45, "speedMax": 240, "gravity": 45, "horizontalAccel": 20, "spreadAngle": 1.5, "sparkAngle": 0.785, "sizeMin": 2, "sizeMax": 8, "scaleDecayMin": 0.15, "scaleDecayMax": 0.35, "colorStart": "#ff39d4", "colorEnd": "#b82cff" },
-    "POST_CFG": { "caMaxIntensity": 8, "shakeMaxAmp": 0, "shakeFreq": 30, "vignetteIntensity": 0.35, "gradingContrast": 1.15, "gradingSaturate": 1.25, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.8, "tileShakeOffsetY": 2 },
+    "POST_CFG": { "caMaxIntensity": 8, "vignetteIntensity": 0.35, "gradingContrast": 1.15, "gradingSaturate": 1.25, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.8, "tileShakeOffsetY": 2 },
     "ANIM": { "idle": { "glowBase": 0.42, "glowAmp": 0.26, "scaleAmp": 0.03, "speed": 2.2 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#ff39d4", "violet": "#ff6be0", "pink": "#ff99ee", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -209,7 +209,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.064, "strikeRise": 0.08, "impact": 0.07, "hold": 0.5, "decay": 0.35, "tileDelay": 0.04 },
     "SPARKS_CFG": { "maxParticles": 500, "burstCount": 90, "streamRate": 45, "lifeMin": 0.15, "lifeMax": 0.45, "speedMin": 50, "speedMax": 200, "gravity": 35, "horizontalAccel": 30, "spreadAngle": 1.6, "sparkAngle": 3, "sizeMin": 2, "sizeMax": 6, "scaleDecayMin": 0.12, "scaleDecayMax": 0.3, "colorStart": "#4ff3f3", "colorEnd": "#00e5ff" },
-    "POST_CFG": { "caMaxIntensity": 10, "shakeMaxAmp": 0, "shakeFreq": 35, "vignetteIntensity": 0.55, "gradingContrast": 1.4, "gradingSaturate": 1.35, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.8, "tileShakeOffsetY": 2 },
+    "POST_CFG": { "caMaxIntensity": 10, "vignetteIntensity": 0.55, "gradingContrast": 1.4, "gradingSaturate": 1.35, "tileShakeSinAmp": 2.5, "tileShakeOffsetX": 2.8, "tileShakeOffsetY": 2 },
     "ANIM": { "idle": { "glowBase": 0.45, "glowAmp": 0.28, "scaleAmp": 0.035, "speed": 2.4 } },
     "palette": { "bg": "#1f142a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#4ff3f3", "violet": "#00e5ff", "pink": "#00e5ff", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -234,7 +234,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.1, "strikeRise": 0.12, "impact": 0.06, "hold": 0.5, "decay": 0.45, "tileDelay": 0.06 },
     "SPARKS_CFG": { "maxParticles": 300, "burstCount": 40, "streamRate": 20, "lifeMin": 0.25, "lifeMax": 0.7, "speedMin": 15, "speedMax": 80, "gravity": 15, "horizontalAccel": 5, "spreadAngle": 0.6, "sparkAngle": 0.785, "sizeMin": 1, "sizeMax": 4, "scaleDecayMin": 0.2, "scaleDecayMax": 0.4, "colorStart": "#ffffff", "colorEnd": "#440066" },
-    "POST_CFG": { "caMaxIntensity": 4, "shakeMaxAmp": 0, "shakeFreq": 20, "vignetteIntensity": 0.7, "gradingContrast": 1.4, "gradingSaturate": 0.8, "tileShakeSinAmp": 2, "tileShakeOffsetX": 2, "tileShakeOffsetY": 1.5 },
+    "POST_CFG": { "caMaxIntensity": 4, "vignetteIntensity": 0.7, "gradingContrast": 1.4, "gradingSaturate": 0.8, "tileShakeSinAmp": 2, "tileShakeOffsetX": 2, "tileShakeOffsetY": 1.5 },
     "ANIM": { "idle": { "glowBase": 0.28, "glowAmp": 0.15, "scaleAmp": 0.015, "speed": 1.5 } },
     "palette": { "bg": "#050510", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#1a0033", "violet": "#440066", "pink": "#660099", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   },
@@ -259,7 +259,7 @@
     },
     "COMBO_TIMING": { "anticipation": 0.12, "strikeRise": 0.08, "impact": 0.1, "hold": 0.7, "decay": 0.45, "tileDelay": 0.05 },
     "SPARKS_CFG": { "maxParticles": 600, "burstCount": 120, "streamRate": 50, "lifeMin": 0.15, "lifeMax": 0.5, "speedMin": 50, "speedMax": 200, "gravity": 40, "horizontalAccel": 22, "spreadAngle": 1.2, "sparkAngle": 0.785, "sizeMin": 2.5, "sizeMax": 8, "scaleDecayMin": 0.12, "scaleDecayMax": 0.3, "colorStart": "#ffd700", "colorEnd": "#ffaa00" },
-    "POST_CFG": { "caMaxIntensity": 12, "shakeMaxAmp": 2, "shakeFreq": 28, "vignetteIntensity": 0.55, "gradingContrast": 1.3, "gradingSaturate": 1.3, "tileShakeSinAmp": 3.5, "tileShakeOffsetX": 3.5, "tileShakeOffsetY": 2.8 },
+    "POST_CFG": { "caMaxIntensity": 12, "vignetteIntensity": 0.55, "gradingContrast": 1.3, "gradingSaturate": 1.3, "tileShakeSinAmp": 3.5, "tileShakeOffsetX": 3.5, "tileShakeOffsetY": 2.8 },
     "ANIM": { "idle": { "glowBase": 0.45, "glowAmp": 0.28, "scaleAmp": 0.035, "speed": 2 } },
     "palette": { "bg": "#0a0a1a", "chrome": "#1c243b", "chromeSoft": "#26304e", "cyan": "#ffd700", "violet": "#ffaa00", "pink": "#ff8c00", "blue": "#002bff", "darkButton": "#282828", "black": "#101014", "white": "#ffffff", "dim": "#6e6078", "red": "#d20000" }
   }

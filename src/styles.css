@@ -306,6 +306,58 @@ h1 {
   color: var(--text-tertiary);
 }
 
+.preset-del {
+  display: none;
+  margin-left: 3px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+.dash-presets button:hover .preset-del {
+  display: inline;
+}
+
+.preset-del:hover {
+  color: #ff4444;
+}
+
+.dash-presets .preset-add {
+  padding: 6px 10px;
+  border: 1px solid rgba(79, 243, 243, 0.25);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cyan);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: Roboto, sans-serif;
+}
+
+.dash-presets .preset-add:hover {
+  background: var(--cyan);
+  color: var(--text-tertiary);
+}
+
+#dash-save-presets {
+  width: 100%;
+  padding: 4px 0;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+  background: var(--chrome);
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  font-family: Roboto, sans-serif;
+  margin-bottom: 3px;
+}
+
+#dash-save-presets:hover {
+  background: var(--violet);
+  color: var(--text);
+}
+
 .dash-mutate {
   display: flex;
   align-items: center;
@@ -344,4 +396,54 @@ h1 {
 .dash-mutate button:hover {
   background: var(--violet);
   color: var(--text);
+}
+
+.dash-help {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: 0 2px;
+  border-radius: 50%;
+  background: var(--chrome-soft);
+  color: var(--muted);
+  font-size: 6px;
+  font-weight: 700;
+  cursor: help;
+  line-height: 1;
+  position: relative;
+}
+
+.dash-help::after {
+  content: attr(data-tip);
+  position: absolute;
+  bottom: 140%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 7px;
+  background: #0e1124;
+  border: 1px solid rgba(79, 243, 243, 0.25);
+  border-radius: 4px;
+  color: var(--text);
+  font-size: 9px;
+  font-family: Roboto, sans-serif;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  max-width: 400px;
+  word-wrap: break-word;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s, visibility 0.15s;
+  z-index: 100;
+  text-align: left;
+}
+
+.dash-help:hover::after,
+.dash-help:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
 }

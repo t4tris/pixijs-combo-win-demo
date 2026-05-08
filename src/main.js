@@ -146,8 +146,7 @@ let bloomFilter = null;
 let caFilter = null;
 let vignetteFilter = null;
 let gradingFilter = null;
-let origSceneX = 0;
-let origSceneY = 0;
+
 
 const arcPool = [];
 const activeArcs = [];
@@ -231,8 +230,6 @@ function buildScene() {
   scene = new Container();
   scene.sortableChildren = true;
   app.stage.addChild(scene);
-  origSceneX = scene.x;
-  origSceneY = scene.y;
 
   drawBackdrop();
   drawStatusBar();
@@ -562,7 +559,6 @@ function playCombo() {
   console.log("[COMBO] shape generated, mainPath len:", lightningShape.mainPath.length, "branches:", lightningShape.branches.length);
   comboTime = 0;
   isComboPlaying = true;
-  resetScreenShake();
 }
 
 let frameCount = 0;
@@ -649,8 +645,7 @@ function animateCombo(dt) {
     tile.prizeLayer.scale.set(active ? pulse : tile.prizeLayer.scale.x);
   });
 
-  const shakeAmp = phase === "impact" ? POST_CFG.shakeMaxAmp * impactPeak : 0;
-  applyScreenShake(shakeAmp, elapsed);
+
 
   if (caFilter && caFilter.resources) {
     const caIntensity = phase === "impact" ? POST_CFG.caMaxIntensity * impactPeak : 0;
@@ -677,7 +672,6 @@ function animateCombo(dt) {
   lightningRoot.visible = showLightning;
 
   if (!showLightning) {
-    resetScreenShake();
     if (isComboPlaying && t >= total) {
       isComboPlaying = false;
       tiles.forEach((tile) => tile.container.position.set(tile.startX, tile.startY));
@@ -717,7 +711,6 @@ function animateCombo(dt) {
   if (isComboPlaying && t >= total) {
     isComboPlaying = false;
     tiles.forEach((tile) => tile.container.position.set(tile.startX, tile.startY));
-    resetScreenShake();
   }
 }
 
@@ -1055,22 +1048,6 @@ function updateSparks(dt) {
     sp.sprite.scale.set(size / 7);
     sp.sprite.tint = lerpColor(sp.startColor, sp.endColor, tEased);
   }
-}
-
-// ═══════════════════════════════════════════════
-// Screen Shake
-// ═══════════════════════════════════════════════
-
-function applyScreenShake(amplitude, time) {
-  if (amplitude <= 0.01 || !scene) return;
-  scene.x = origSceneX + Math.sin(time * POST_CFG.shakeFreq) * amplitude;
-  scene.y = origSceneY + Math.cos(time * POST_CFG.shakeFreq * 1.3) * amplitude * 0.7;
-}
-
-function resetScreenShake() {
-  if (!scene) return;
-  scene.x = origSceneX;
-  scene.y = origSceneY;
 }
 
 // ═══════════════════════════════════════════════

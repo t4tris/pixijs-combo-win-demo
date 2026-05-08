@@ -1,8 +1,8 @@
 # Handoff — PixiJS Combo Win Demo
 
-> Last updated: 2026-05-07  
+> Last updated: 2026-05-08  
 > Framework: PixiJS v8.18.1 (CDN, no bundler)  
-> Lines: `main.js` ~1050, `dashboard.js` ~500, `presets.json` 9 variants
+> Lines: `main.js` ~1050, `dashboard.js` ~600, `presets.json` 9 variants
 
 ---
 
@@ -39,8 +39,8 @@ Slot/
 ├── presets.json            — 9 preset variants (complete config snapshots)
 ├── vercel.json             — Vercel static deployment config
 ├── src/
-│   ├── main.js             — PixiJS app (~1220 lines): setup, scene, lightning, combo
-│   ├── dashboard.js        — Live tuning dashboard: sliders, color pickers, presets, save
+│   ├── main.js             — PixiJS app (~1050 lines): setup, scene, lightning, combo
+│   ├── dashboard.js        — Live tuning dashboard: sliders, color pickers, presets (add/delete/save), mutate, help tooltips
 │   └── styles.css          — Page layout, phone frame, dashboard, responsive breakpoints
 ├── public/assets/
 │   ├── backgrounds/        — bg 1.png, game_board_bg.png
@@ -188,7 +188,11 @@ Always-visible panel (top-right, 280px, scrollable). **Sticky header** with Save
 
 **Save button:** Serializes all `window.__CONFIG` values (colors → hex strings), downloads as `config.json`.
 
-**Presets:** 9 buttons in the sticky header. Clicking deep-assigns the preset's values and syncs the dashboard UI. Presets stored in `presets.json`.
+**Save presets button:** Downloads the current presets array as `presets.json`.
+
+**Preset management:** 9 built-in buttons + `+` button to save current config as a new `"Custom N"` preset. Hovering any preset reveals a `×` to delete it (with confirmation). All preset mutations update the in-memory array and re-render the UI immediately. Built on `serializeConfig()`, `downloadJSON()`, and `renderPresets()`.
+
+**Help tooltips:** Each parameter row has a small `?` icon. Hovering it shows a Russian-language description of what the parameter controls. Descriptions stored in the `HELP_TEXT` map (~74 entries).
 
 **🔄 Mutate:** Random perturbation tool in the sticky header. Two sliders:
 - **Mutations** (1–100, default 10) — how many numeric parameters to change per click

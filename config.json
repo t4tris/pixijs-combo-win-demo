@@ -87,8 +87,6 @@
   },
   "POST_CFG": {
     "caMaxIntensity": 8,
-    "shakeMaxAmp": 0,
-    "shakeFreq": 30,
     "vignetteIntensity": 0.35,
     "gradingContrast": 1.15,
     "gradingSaturate": 1.25,

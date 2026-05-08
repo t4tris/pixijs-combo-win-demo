@@ -113,8 +113,7 @@ const CONTROLS = [
     group: "Post-Processing",
     props: [
       ["POST_CFG", "caMaxIntensity", "CA intensity", "float", 0, 20, 0.5],
-      ["POST_CFG", "shakeMaxAmp", "Shake amp", "float", 0, 20, 0.5],
-      ["POST_CFG", "shakeFreq", "Shake Hz", "float", 10, 60, 1],
+
       ["POST_CFG", "vignetteIntensity", "Vignette", "float", 0, 1, 0.05],
       ["POST_CFG", "gradingContrast", "Contrast", "float", 0.5, 2, 0.05],
       ["POST_CFG", "gradingSaturate", "Saturation", "float", 0.5, 2, 0.05],
@@ -141,6 +140,94 @@ for (const section of CONTROLS) {
     SLIDER_BOUNDS[cfg + "." + key] = { min, max };
   }
 }
+
+const HELP_TEXT = {
+  "LIGHTNING_CFG.mainSegments": "Число базовых сегментов молнии. Больше = более детальный зигзаг.",
+  "LIGHTNING_CFG.subdivisionDepth": "Глубина фрактальной детализации. 0 = прямые линии, 4 = очень детально.",
+  "LIGHTNING_CFG.jitterAmplitude": "Макс. горизонтальный сдвиг точки (px). Выше = хаотичнее.",
+  "LIGHTNING_CFG.verticalJitterMult": "Множитель вертикального дрожания относительно горизонтального. 1 = равномерно, 2 = вдвое вертикальнее.",
+  "LIGHTNING_CFG.noiseScale": "Интенсивность шума, добавляемого к каждой точке. Органическая микро-дрожь.",
+  "LIGHTNING_CFG.branches.count": "Число боковых веток от основного разряда.",
+  "LIGHTNING_CFG.branches.startProgress": "Самая ранняя точка (0–1), где могут начинаться ветки.",
+  "LIGHTNING_CFG.branches.endProgress": "Самая поздняя точка (0–1), докуда могут доходить ветки.",
+  "LIGHTNING_CFG.branches.lengthMin": "Минимальная длина ветки относительно оставшегося пути.",
+  "LIGHTNING_CFG.branches.lengthMax": "Максимальная длина ветки относительно оставшегося пути.",
+  "LIGHTNING_CFG.branches.subBranchChance": "Вероятность появления подветки у ветки (0–1).",
+  "LIGHTNING_CFG.branches.subBranchLength": "Длина подветки относительно родительской ветки.",
+  "LIGHTNING_CFG.branches.renderAlpha": "Прозрачность линий веток при отрисовке.",
+  "LIGHTNING_CFG.branches.renderWidth": "Толщина линии веток (px).",
+  "LIGHTNING_CFG.branches.subRenderAlpha": "Прозрачность линий подветок.",
+  "LIGHTNING_CFG.branches.subRenderWidth": "Толщина линии подветок (px).",
+  "LIGHTNING_CFG.wobble.baseHz": "Базовая частота колебаний (Гц) — активно на всех фазах.",
+  "LIGHTNING_CFG.wobble.impactHz": "Частота колебаний в фазе удара (Гц) — добавляется к базовой.",
+  "LIGHTNING_CFG.wobble.baseAmp": "Базовая амплитуда колебаний (px).",
+  "LIGHTNING_CFG.wobble.impactAmp": "Добавочная амплитуда колебаний в фазе удара (px).",
+  "LIGHTNING_CFG.arcs.maxActive": "Макс. одновременных электрических дуг. Лишние перезаписывают старые.",
+  "LIGHTNING_CFG.arcs.spawnPerFrame": "Дуг, создаваемых за кадр во время фазы удержания.",
+  "LIGHTNING_CFG.arcs.segments": "Число зигзагов в дуге. Больше = плавнее.",
+  "LIGHTNING_CFG.arcs.jitter": "Случайный сдвиг точки сегмента дуги (px).",
+  "LIGHTNING_CFG.arcs.lifeMin": "Минимальное время жизни дуги до затухания (сек).",
+  "LIGHTNING_CFG.arcs.lifeMax": "Максимальное время жизни дуги до затухания (сек).",
+  "LIGHTNING_CFG.arcs.widthMin": "Минимальная толщина дуги (px).",
+  "LIGHTNING_CFG.arcs.widthMax": "Максимальная толщина дуги (px).",
+  "LIGHTNING_CFG.corona.count": "Число шипов короны, исходящих от разряда.",
+  "LIGHTNING_CFG.corona.length": "Длина одного шипа короны (px).",
+  "LIGHTNING_CFG.corona.segments": "Число зигзагов в шипе короны.",
+  "LIGHTNING_CFG.corona.alphaMin": "Минимальная прозрачность шипов короны.",
+  "LIGHTNING_CFG.corona.alphaMax": "Максимальная прозрачность шипов короны.",
+  "LIGHTNING_CFG.corona.freqHz": "Частота пульсации короны (Гц) — скорость мерцания шипов.",
+  "LIGHTNING_CFG.glow.cycleCount": "Полных цветовых циклов за фазу удержания. Выше = быстрее смена оттенков.",
+  "LIGHTNING_CFG.glow.outerStrength": "Радиус гауссова размытия внешнего слоя свечения.",
+  "LIGHTNING_CFG.glow.outerQuality": "Число проходов размытия внешнего свечения. Выше = мягче, но медленнее.",
+  "LIGHTNING_CFG.glow.midStrength": "Радиус гауссова размытия среднего слоя свечения.",
+  "LIGHTNING_CFG.glow.midQuality": "Число проходов размытия среднего свечения.",
+  "LIGHTNING_CFG.glow.innerStrength": "Радиус гауссова размытия внутреннего слоя свечения.",
+  "LIGHTNING_CFG.glow.innerQuality": "Число проходов размытия внутреннего свечения.",
+  "LIGHTNING_CFG.glow.hotStrength": "Радиус гауссова размытия горячего ядра свечения.",
+  "LIGHTNING_CFG.glow.hotQuality": "Число проходов размытия горячего ядра.",
+  "palette.cyan": "Цвет внешнего свечения — используется для самого дальнего кольца bloom.",
+  "palette.violet": "Цвет среднего свечения — используется для среднего кольца bloom.",
+  "palette.pink": "Цвет внутреннего свечения — используется для ближнего кольца bloom.",
+  "palette.white": "Цвет ядра — цвет самого штриха молнии.",
+  "COMBO_TIMING.anticipation": "Длительность ожидания перед ударом (сек). Молния скрыта, плитки готовятся.",
+  "COMBO_TIMING.strikeRise": "Время роста молнии от начала до конца (сек).",
+  "COMBO_TIMING.impact": "Длительность пика удара (сек). Вспышка искр, пик CA, тряска.",
+  "COMBO_TIMING.hold": "Время полной видимости молнии после удара (сек).",
+  "COMBO_TIMING.decay": "Время затухания после фазы удержания (сек).",
+  "COMBO_TIMING.tileDelay": "Задержка между срабатыванием тряски отдельных плиток (сек).",
+  "SPARKS_CFG.maxParticles": "Максимальный размер пула частиц. Избыток заменяет старые частицы.",
+  "SPARKS_CFG.burstCount": "Искр в одном всплеске при ударе.",
+  "SPARKS_CFG.streamRate": "Искр в секунду во время фазы удержания.",
+  "SPARKS_CFG.lifeMin": "Минимальное время жизни искры (сек).",
+  "SPARKS_CFG.lifeMax": "Максимальное время жизни искры (сек).",
+  "SPARKS_CFG.speedMin": "Минимальная скорость запуска искры (px/сек).",
+  "SPARKS_CFG.speedMax": "Максимальная скорость запуска искры (px/сек).",
+  "SPARKS_CFG.gravity": "Ускорение вниз (px/сек²). 0 = невесомость.",
+  "SPARKS_CFG.horizontalAccel": "Горизонтальный дрейф (px/сек²).",
+  "SPARKS_CFG.spreadAngle": "Ширина конуса разлёта (рад). π = 180°, 2π = 360° фейерверк.",
+  "SPARKS_CFG.sparkAngle": "Базовое направление запуска (рад). 0.785 = 45° по диагонали.",
+  "SPARKS_CFG.colorStart": "Начальный цвет искры. Плавно переходит в endColor за время жизни.",
+  "SPARKS_CFG.colorEnd": "Конечный цвет искры. Плавно переходит из startColor за время жизни.",
+  "SPARKS_CFG.sizeMin": "Минимальный размер спрайта искры (px).",
+  "SPARKS_CFG.sizeMax": "Максимальный размер спрайта искры (px).",
+  "SPARKS_CFG.scaleDecayMin": "Конечный масштаб. 0.15 = уменьшение до 15% от исходного размера.",
+  "SPARKS_CFG.scaleDecayMax": "Конечный масштаб. 0.35 = уменьшение до 35% от исходного размера.",
+  "POST_CFG.caMaxIntensity": "Макс. раздвижка RGB-каналов (px) при ударе. Хроматическая аберрация.",
+
+  "POST_CFG.vignetteIntensity": "Затемнение краёв. 0 = нет, 1 = сильное виньетирование.",
+  "POST_CFG.gradingContrast": "Множитель контрастности. 1.0 = нейтрально, >1 = сочнее, <1 = плоско.",
+  "POST_CFG.gradingSaturate": "Множитель насыщенности. 1.0 = нейтрально, >1 = ярче, <1 = блёкло.",
+  "POST_CFG.tileShakeSinAmp": "Амплитуда синусоидального колебания плиток (px) во время комбо.",
+  "POST_CFG.tileShakeOffsetX": "Горизонтальный сдвиг плиток при тряске (px).",
+  "POST_CFG.tileShakeOffsetY": "Вертикальный сдвиг плиток при тряске (px).",
+  "ANIM.idle.glowBase": "Базовая яркость свечения в режиме ожидания. Нижний порог пульсации плиток.",
+  "ANIM.idle.glowAmp": "Амплитуда пульсации свечения. Насколько сильно колеблется яркость плиток.",
+  "ANIM.idle.scaleAmp": "Амплитуда колебания масштаба плиток. Насколько плитки «дышат».",
+  "ANIM.idle.speed": "Скорость цикла idle-анимации (Гц).",
+};
+
+let presets = [];
+let dashboardBuilt = false;
 
 function resolvePath(obj, path) {
   const parts = path.split(".");
@@ -182,7 +269,7 @@ function applyPreset(preset) {
   }
 }
 
-function saveConfig() {
+function serializeConfig() {
   const src = window.__CONFIG;
   const data = {
     LIGHTNING_CFG: JSON.parse(JSON.stringify(src.LIGHTNING_CFG)),
@@ -197,12 +284,70 @@ function saveConfig() {
   }
   data.SPARKS_CFG.colorStart = "#" + src.SPARKS_CFG.colorStart.toString(16).padStart(6, "0");
   data.SPARKS_CFG.colorEnd = "#" + src.SPARKS_CFG.colorEnd.toString(16).padStart(6, "0");
+  return data;
+}
+
+function downloadJSON(data, filename) {
   const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "config.json";
+  a.download = filename;
   a.click();
   URL.revokeObjectURL(a.href);
+}
+
+function saveConfig() {
+  downloadJSON(serializeConfig(), "config.json");
+}
+
+function renderPresets(presetsRow) {
+  const label = presetsRow.querySelector("span");
+  while (presetsRow.lastChild && presetsRow.lastChild !== label) {
+    presetsRow.removeChild(presetsRow.lastChild);
+  }
+  presets.forEach((preset, idx) => {
+    const btn = document.createElement("button");
+    btn.title = preset.name;
+    const nameSpan = document.createElement("span");
+    nameSpan.className = "preset-name";
+    nameSpan.textContent = preset.name;
+    btn.appendChild(nameSpan);
+    const del = document.createElement("span");
+    del.className = "preset-del";
+    del.textContent = "×";
+    del.title = "Delete preset";
+    del.addEventListener("click", (e) => { e.stopPropagation(); deletePreset(idx); });
+    btn.appendChild(del);
+    btn.addEventListener("click", () => { applyPreset(preset); syncDashboard(); });
+    presetsRow.appendChild(btn);
+  });
+  const addBtn = document.createElement("button");
+  addBtn.className = "preset-add";
+  addBtn.textContent = "+";
+  addBtn.title = "Save current config as new preset";
+  addBtn.addEventListener("click", addCurrentPreset);
+  presetsRow.appendChild(addBtn);
+}
+
+function addCurrentPreset() {
+  const data = serializeConfig();
+  let n = 1;
+  while (presets.some(p => p.name === "Custom " + n)) n++;
+  data.name = "Custom " + n;
+  presets.push(data);
+  renderPresets(document.querySelector(".dash-presets"));
+}
+
+function deletePreset(idx) {
+  if (presets.length <= 1) return;
+  const name = presets[idx].name;
+  if (!confirm("Delete preset \"" + name + "\"?")) return;
+  presets.splice(idx, 1);
+  renderPresets(document.querySelector(".dash-presets"));
+}
+
+function savePresets() {
+  downloadJSON(presets, "presets.json");
 }
 
 function collectNumericPaths(obj, prefix) {
@@ -235,10 +380,11 @@ function mutate(count, strength) {
     const factor = 1 + (Math.random() - 0.5) * 2 * strength;
     let next;
     const bounds = SLIDER_BOUNDS[path];
+    const nearMin = bounds && cur <= bounds.min + Math.max(0.001, (bounds.max - bounds.min) * 0.02);
     if (bounds && cur >= bounds.max * 0.98) {
-      next = bounds.max - Math.random() * Math.min(5 * strength, bounds.max - bounds.min);
-    } else if (cur < 0.001) {
-      next = Math.random() * 5 * strength;
+      next = bounds.max - Math.random() * Math.max(1, (bounds.max - bounds.min) * strength * 0.4);
+    } else if (nearMin) {
+      next = bounds.min + Math.random() * Math.max(1, (bounds.max - bounds.min) * strength * 0.4);
     } else {
       next = cur * factor;
       if (Number.isInteger(cur)) next = Math.round(next);
@@ -247,6 +393,7 @@ function mutate(count, strength) {
     if (bounds) {
       next = Math.max(bounds.min, Math.min(bounds.max, next));
     }
+    next = Math.round(next * 1000) / 1000;
     setPath(cfg, path, next);
   }
   syncDashboard();
@@ -275,6 +422,7 @@ function syncDashboard() {
 }
 
 function initDashboard() {
+  if (dashboardBuilt) return;
   const container = document.getElementById("dash-panel");
   if (!container) return;
 
@@ -287,20 +435,23 @@ function initDashboard() {
   saveBtn.addEventListener("click", saveConfig);
   header.appendChild(saveBtn);
 
+  const savePresetsBtn = document.createElement("button");
+  savePresetsBtn.id = "dash-save-presets";
+  savePresetsBtn.textContent = "💾 Save presets.json";
+  savePresetsBtn.addEventListener("click", savePresets);
+  header.appendChild(savePresetsBtn);
+
   const presetsRow = document.createElement("div");
   presetsRow.className = "dash-presets";
   const presetsLabel = document.createElement("span");
   presetsLabel.textContent = "Presets:";
   presetsRow.appendChild(presetsLabel);
 
-  fetch("./presets.json").then(r => r.json()).then(presets => {
-    presets.forEach((preset, idx) => {
-      const btn = document.createElement("button");
-      btn.textContent = preset.name;
-      btn.title = preset.name;
-      btn.addEventListener("click", () => { applyPreset(preset); syncDashboard(); });
-      presetsRow.appendChild(btn);
-    });
+  fetch("./presets.json").then(r => r.json()).then(loaded => {
+    presets = loaded;
+    renderPresets(presetsRow);
+  }).catch(() => {
+    renderPresets(presetsRow);
   });
 
   header.appendChild(presetsRow);
@@ -358,7 +509,8 @@ function initDashboard() {
 
   container.appendChild(header);
 
-  for (const section of CONTROLS) {
+  try {
+    for (const section of CONTROLS) {
     const sec = document.createElement("div");
     sec.className = "dash-section";
 
@@ -392,6 +544,8 @@ function initDashboard() {
             setPath(window.__CONFIG[cfg], key, parseInt(input.value.slice(1), 16));
           });
           row.appendChild(lbl);
+          const hKey = cfg + "." + key;
+          if (HELP_TEXT[hKey]) { const h = document.createElement("span"); h.className = "dash-help"; h.setAttribute("data-tip", HELP_TEXT[hKey]); h.textContent = "?"; row.appendChild(h); }
           row.appendChild(input);
           body.appendChild(row);
           continue;
@@ -416,6 +570,8 @@ function initDashboard() {
         });
 
         row.appendChild(lbl);
+        const hKey = cfg + "." + key;
+        if (HELP_TEXT[hKey]) { const h = document.createElement("span"); h.className = "dash-help"; h.setAttribute("data-tip", HELP_TEXT[hKey]); h.textContent = "?"; row.appendChild(h); }
         row.appendChild(input);
         row.appendChild(valSpan);
         body.appendChild(row);
@@ -425,6 +581,10 @@ function initDashboard() {
     sec.appendChild(body);
     container.appendChild(sec);
   }
+  } catch (e) {
+    console.error("[dashboard] Failed to build sections:", e);
+  }
+  dashboardBuilt = true;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
