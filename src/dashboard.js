@@ -227,6 +227,7 @@ const HELP_TEXT = {
 };
 
 let presets = [];
+let activePresetIdx = -1;
 let dashboardBuilt = false;
 
 function resolvePath(obj, path) {
@@ -318,7 +319,8 @@ function renderPresets(presetsRow) {
     del.title = "Delete preset";
     del.addEventListener("click", (e) => { e.stopPropagation(); deletePreset(idx); });
     btn.appendChild(del);
-    btn.addEventListener("click", () => { applyPreset(preset); syncDashboard(); });
+    btn.addEventListener("click", () => { applyPreset(preset); syncDashboard(); activePresetIdx = idx; renderPresets(presetsRow); });
+    if (idx === activePresetIdx) btn.classList.add("active");
     presetsRow.appendChild(btn);
   });
   const addBtn = document.createElement("button");

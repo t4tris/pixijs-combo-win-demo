@@ -301,26 +301,37 @@ h1 {
   white-space: nowrap;
 }
 
-.dash-presets button:hover {
-  background: var(--cyan);
-  color: var(--text-tertiary);
+.dash-presets button:hover,
+.dash-presets button:active {
+  background: var(--violet);
+  color: var(--text);
 }
 
 .preset-del {
-  display: none;
-  margin-left: 3px;
-  color: var(--muted);
-  font-size: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: rgba(255, 60, 60, 0.15);
+  color: #ff5555;
+  font-size: 14px;
+  font-weight: 900;
   line-height: 1;
+  cursor: pointer;
   vertical-align: middle;
-}
-
-.dash-presets button:hover .preset-del {
-  display: inline;
+  flex: none;
 }
 
 .preset-del:hover {
   color: #ff4444;
+}
+
+.dash-presets button.active {
+  background: var(--violet);
+  color: var(--text);
 }
 
 .dash-presets .preset-add {
