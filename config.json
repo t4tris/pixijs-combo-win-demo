@@ -1,54 +1,54 @@
 {
   "LIGHTNING_CFG": {
-    "mainSegments": 30,
+    "mainSegments": 6,
     "subdivisionDepth": 2,
-    "jitterAmplitude": 22,
-    "verticalJitterMult": 1.5,
-    "noiseScale": 0.7,
+    "jitterAmplitude": 50,
+    "verticalJitterMult": 1.1,
+    "noiseScale": 0.932,
     "branches": {
-      "count": 8,
-      "startProgress": 0.25,
-      "endProgress": 0.8,
+      "count": 5,
+      "startProgress": 0.692,
+      "endProgress": 0,
       "angleRange": [
         -70,
         70
       ],
       "lengthMin": 0.15,
-      "lengthMax": 0.45,
-      "subBranchChance": 0.25,
-      "subBranchLength": 0.3,
+      "lengthMax": 0,
+      "subBranchChance": 0,
+      "subBranchLength": 0,
       "renderAlpha": 0.85,
-      "renderWidth": 3.5,
+      "renderWidth": 7.238,
       "subRenderAlpha": 0.6,
-      "subRenderWidth": 2
+      "subRenderWidth": 4
     },
     "wobble": {
-      "baseHz": 12,
+      "baseHz": 10.581,
       "impactHz": 22,
-      "baseAmp": 2.8,
-      "impactAmp": 7
+      "baseAmp": 2.2,
+      "impactAmp": 10
     },
     "arcs": {
       "maxActive": 16,
-      "spawnPerFrame": 4,
-      "segments": 5,
-      "jitter": 10,
-      "lifeMin": 0.04,
+      "spawnPerFrame": 2.958,
+      "segments": 6,
+      "jitter": 8,
+      "lifeMin": 0.06,
       "lifeMax": 0.14,
-      "widthMin": 1.5,
-      "widthMax": 4
+      "widthMin": 0.7,
+      "widthMax": 2.8
     },
     "corona": {
-      "count": 30,
-      "length": 12,
-      "segments": 4,
-      "alphaMin": 0.08,
-      "alphaMax": 0.35,
-      "freqHz": 38
+      "count": 9,
+      "length": 9,
+      "segments": 5,
+      "alphaMin": 0.2,
+      "alphaMax": 0.42,
+      "freqHz": 10
     },
     "glow": {
       "outerStrength": 14,
-      "outerQuality": 4,
+      "outerQuality": 2.001,
       "midStrength": 7,
       "midQuality": 4,
       "innerStrength": 3,
@@ -60,46 +60,46 @@
   },
   "COMBO_TIMING": {
     "anticipation": 0.064,
-    "strikeRise": 0.096,
-    "impact": 0.064,
-    "hold": 0.48,
-    "decay": 0.32,
-    "tileDelay": 0.04
+    "strikeRise": 0.08,
+    "impact": 0.3,
+    "hold": 0.25,
+    "decay": 0.2,
+    "tileDelay": 0.015
   },
   "SPARKS_CFG": {
-    "maxParticles": 500,
-    "burstCount": 80,
-    "streamRate": 40,
-    "lifeMin": 0.2,
-    "lifeMax": 0.6,
-    "speedMin": 40,
-    "speedMax": 180,
-    "gravity": 50,
-    "horizontalAccel": 18,
-    "spreadAngle": 1.4,
-    "sparkAngle": 0.785,
-    "sizeMin": 2,
-    "sizeMax": 7,
-    "scaleDecayMin": 0.15,
-    "scaleDecayMax": 0.35,
-    "colorStart": "#4ff3f3",
-    "colorEnd": "#ff39d4"
+    "maxParticles": 50,
+    "burstCount": 1,
+    "streamRate": 54,
+    "lifeMin": 0.6,
+    "lifeMax": 1.05,
+    "speedMin": 95,
+    "speedMax": 400,
+    "gravity": 0,
+    "horizontalAccel": 28,
+    "spreadAngle": 6.25,
+    "sparkAngle": 0.06,
+    "sizeMin": 5,
+    "sizeMax": 1,
+    "scaleDecayMin": 0.09,
+    "scaleDecayMax": 0.29,
+    "colorStart": "#ffffff",
+    "colorEnd": "#00e5ff"
   },
   "POST_CFG": {
-    "caMaxIntensity": 8,
+    "caMaxIntensity": 9.5,
     "vignetteIntensity": 0.35,
-    "gradingContrast": 1.15,
+    "gradingContrast": 0.801,
     "gradingSaturate": 1.25,
     "tileShakeSinAmp": 2.5,
-    "tileShakeOffsetX": 2.8,
-    "tileShakeOffsetY": 2
+    "tileShakeOffsetX": 0.157,
+    "tileShakeOffsetY": 1
   },
   "ANIM": {
     "idle": {
-      "glowBase": 0.42,
+      "glowBase": 0,
       "glowAmp": 0.26,
-      "scaleAmp": 0.03,
-      "speed": 2.2
+      "scaleAmp": 0.077,
+      "speed": 5
     }
   },
   "palette": {
@@ -107,8 +107,8 @@
     "chrome": "#1c243b",
     "chromeSoft": "#26304e",
     "cyan": "#4ff3f3",
-    "violet": "#b82cff",
-    "pink": "#ff39d4",
+    "violet": "#00e5ff",
+    "pink": "#adf7ff",
     "blue": "#002bff",
     "darkButton": "#282828",
     "black": "#101014",
